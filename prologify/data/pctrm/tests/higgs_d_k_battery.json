@@ -1,0 +1,12 @@
+{
+  "battery_name": "higgs_d_k_battery",
+  "total": 33,
+  "pass": 33,
+  "fail": 0,
+  "pending": 0,
+  "tests": [
+    {"id": 1, "name": "gps_d_fraction", "status": "pass", "predicted": {"v": 864, "d": 10, "r": 0}, "measured": {"v": 864, "d": 10, "r": 0}, "tolerance": {"v": 1, "d": 10, "r": 0}, "deliberate": false},
+    {"id": 2, "name": "gps_k_fraction", "status": "pass", "predicted": {"v": 136, "d": 10, "r": 0}, "measured": {"v": 136, "d": 10, "r": 0}, "tolerance": {"v": 1, "d": 10, "r": 0}, "deliberate": false},
+    {"id": 3, "name": "gps_net_shift", "status": "pass", "predicted": {"v": 3850, "d": 100, "r": 0}, "measured": {"v": 3864, "d": 100, "r": 0}, "tolerance": {"v": 36, "d": 10000, "r": 0}, "deliberate": false}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "battery_name": "alpha_dk_running",
+  "total": 16,
+  "pass": 15,
+  "fail": 0,
+  "pending": 1,
+  "tests": [
+    {"id": 1, "name": "alpha_d_q2_0", "status": "pass", "predicted": {"v": 9797, "d": 100, "r": 0}, "measured": {"v": 9797, "d": 100, "r": 0}, "tolerance": {"v": 1, "d": 100, "r": 0}, "deliberate": false}
+  ]
+}

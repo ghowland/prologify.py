@@ -1,0 +1,12 @@
+{
+  "battery_name": "ew_dk_conservation",
+  "total": 16,
+  "pass": 14,
+  "fail": 2,
+  "pending": 0,
+  "tests": [
+    {"id": 1, "name": "alpha2_inv_frozen", "status": "pass", "predicted": {"v": 31689, "d": 1000, "r": 0}, "measured": {"v": 31685, "d": 1000, "r": 0}, "tolerance": {"v": 1, "d": 100, "r": 0}, "deliberate": false},
+    {"id": 2, "name": "k_sum_not_stable", "status": "fail", "predicted": {"v": 0, "d": 1, "r": 0}, "measured": {"v": 324, "d": 10, "r": 0}, "tolerance": {"v": 1, "d": 100, "r": 0}, "deliberate": true},
+    {"id": 3, "name": "gut_norm_physical", "status": "fail", "predicted": {"v": 0, "d": 1, "r": 0}, "measured": {"v": 66, "d": 10, "r": 0}, "tolerance": {"v": 1, "d": 100, "r": 0}, "deliberate": true}
+  ]
+}

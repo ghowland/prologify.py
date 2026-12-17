@@ -1,0 +1,83 @@
+[
+  {
+    "name": "gravitational",
+    "gauge_index": -1,
+    "cost": null,
+    "direction": "radial_to_parent",
+    "activation": "always",
+    "sector": "spherical",
+    "consumes_tangle": false
+  },
+  {
+    "name": "electromagnetic",
+    "gauge_index": 1,
+    "cost": {"v": 14645, "d": 100000, "r": 0},
+    "direction": "charge_to_charge",
+    "activation": "always_charged",
+    "sector": "both",
+    "consumes_tangle": true
+  },
+  {
+    "name": "strong_confinement",
+    "gauge_index": 3,
+    "cost": {"v": 85355, "d": 100000, "r": 0},
+    "direction": "within_hadron",
+    "activation": "always_quarks",
+    "sector": "toroidal",
+    "consumes_tangle": true
+  },
+  {
+    "name": "strong_residual",
+    "gauge_index": -1,
+    "cost": null,
+    "direction": "nucleon_to_nucleon",
+    "activation": "conditional_proximity",
+    "sector": "toroidal",
+    "consumes_tangle": false
+  },
+  {
+    "name": "weak",
+    "gauge_index": 2,
+    "cost": {"v": 1, "d": 2, "r": 0},
+    "direction": "flavour_changing",
+    "activation": "conditional_event",
+    "sector": "both",
+    "consumes_tangle": true
+  },
+  {
+    "name": "thermal",
+    "gauge_index": -1,
+    "cost": null,
+    "direction": "omnidirectional",
+    "activation": "always",
+    "sector": "spherical",
+    "consumes_tangle": false
+  },
+  {
+    "name": "entanglement",
+    "gauge_index": -1,
+    "cost": null,
+    "direction": "binary_pair",
+    "activation": "triggered",
+    "sector": "both",
+    "consumes_tangle": true
+  },
+  {
+    "name": "higgs",
+    "gauge_index": -1,
+    "cost": null,
+    "direction": "hierarchy",
+    "activation": "always_massive",
+    "sector": "both",
+    "consumes_tangle": false
+  },
+  {
+    "name": "merged_shared",
+    "gauge_index": -1,
+    "cost": null,
+    "direction": "dynamic",
+    "activation": "during_interaction",
+    "sector": "both",
+    "consumes_tangle": false
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "battery_name": "fsc_running_battery",
+  "total": 37,
+  "pass": 22,
+  "fail": 2,
+  "pending": 13,
+  "tests": [
+    {"id": 1, "name": "tree_alpha_inv", "status": "pass", "predicted": {"v": 139882, "d": 1000, "r": 0}, "measured": {"v": 137036, "d": 1000, "r": 0}, "tolerance": {"v": 3, "d": 100, "r": 0}, "deliberate": false}
+  ]
+}

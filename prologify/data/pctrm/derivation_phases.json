@@ -1,0 +1,11 @@
+[
+  {"phase": 1, "name": "mass_sector", "items": ["per_hierarchy_moduli", "electron_mass", "mass_ratios", "koide"], "dependencies": []},
+  {"phase": 2, "name": "electroweak", "items": ["alpha_from_alphabet", "sin2_tw", "g_f", "w_z_h_masses"], "dependencies": [1]},
+  {"phase": 3, "name": "strong", "items": ["alpha_s_mz", "pion_mass", "proton_radius", "nuclear_moments"], "dependencies": [2]},
+  {"phase": 4, "name": "mixing_matrices", "items": ["full_ckm", "full_pmns", "neutrino_mass_diffs", "cp_magnitudes"], "dependencies": [3]},
+  {"phase": 5, "name": "precision_qed", "items": ["electron_g2", "muon_g2", "lamb_shift", "hydrogen_1s_2s"], "dependencies": [4]},
+  {"phase": 6, "name": "gravitational", "items": ["g_from_hierarchy", "h0_absolute", "age_of_universe"], "dependencies": [5]},
+  {"phase": 7, "name": "cosmological_precision", "items": ["cmb_temperature", "spectral_index", "complete_bbn"], "dependencies": [6]},
+  {"phase": 8, "name": "novel_predictions", "items": ["pre_register_all", "design_experimental_tests"], "dependencies": [7]},
+  {"phase": 9, "name": "si_bridge", "items": ["complete_bridge", "full_codata_table", "reproducible_vdr_python"], "dependencies": [8]}
+]

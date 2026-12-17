@@ -1,0 +1,12 @@
+{
+  "name": "hierarchy_levels",
+  "rules": [{
+    "head": "",
+    "head_fact": {"predicate": "", "args": []},
+    "body": [
+      {"predicate": "pctrm.hierarchy.X.level", "args": [{"type": "variable", "variable": "Level"}]},
+      {"predicate": "pctrm.hierarchy.X.name", "args": [{"type": "variable", "variable": "Name"}]},
+      {"predicate": "pctrm.hierarchy.X.description", "args": [{"type": "variable", "variable": "Description"}]}
+    ]
+  }]
+}

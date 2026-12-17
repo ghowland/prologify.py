@@ -1,0 +1,19 @@
+[
+  {"id": 1, "name": "channel_ceiling_6", "description": "SM gauge sum 3+2+1 = 6 saturates ceiling", "status": "confirmed", "source": "PHYS-63"},
+  {"id": 2, "name": "gauge_indices_from_3d", "description": "SU(3)xSU(2)xU(1) indices from 3D attachment geometry", "status": "confirmed", "source": "PHYS-63"},
+  {"id": 3, "name": "proton_stability", "description": "Saturated ceiling prohibits leptoquark channel", "status": "confirmed", "source": "PHYS-63"},
+  {"id": 4, "name": "tree_alpha_inv", "description": "1/alpha_tree = 139.882, 2.03% above CODATA", "status": "confirmed", "predicted": {"v": 139882, "d": 1000, "r": 0}, "measured": {"v": 137036, "d": 1000, "r": 0}, "source": "PHYS-63"},
+  {"id": 5, "name": "tree_sin2_tw", "description": "sin2_thetaW_tree = 0.22654, 2.07% below PDG", "status": "confirmed", "predicted": {"v": 22654, "d": 100000, "r": 0}, "measured": {"v": 23122, "d": 100000, "r": 0}, "source": "PHYS-63"},
+  {"id": 6, "name": "gps_dk_split", "description": "D=86.4% K=13.6% net shift 38.50 us/day", "status": "confirmed", "source": "PHYS-44"},
+  {"id": 7, "name": "alpha2_inv_frozen", "description": "1/alpha2 K = 0.011%, frozen", "status": "confirmed", "predicted": {"v": 31689, "d": 1000, "r": 0}, "measured": {"v": 31685, "d": 1000, "r": 0}, "source": "PHYS-65"},
+  {"id": 8, "name": "k_mirror_symmetry", "description": "K(EM)+K(thetaW) = -0.031% at q2=0", "status": "confirmed", "source": "PHYS-65"},
+  {"id": 9, "name": "k_ordering", "description": "K(alpha2) << K(alpha_em) < K(alpha1)", "status": "confirmed", "source": "PHYS-65"},
+  {"id": 10, "name": "phys44_dk_classification", "description": "89%/11% D/K in GR, 16/18 from frozen scan", "status": "confirmed", "source": "PHYS-44"},
+  {"id": 11, "name": "sub_quantum_floor", "description": "sin2(pi/8) = 0.14645 minimum tangle per gate", "status": "predicted", "predicted": {"v": 14645, "d": 100000, "r": 0}, "source": "PHYS-64"},
+  {"id": 12, "name": "gravitational_time_dilation", "description": "Time dilation = 1/gamma validated by GPS", "status": "confirmed", "source": "PHYS-44"},
+  {"id": 13, "name": "omega_b", "description": "Baryon density = 13/264", "status": "confirmed", "predicted": {"v": 13, "d": 264, "r": 0}, "measured": {"v": 493, "d": 10000, "r": 0}, "source": "spec"},
+  {"id": 14, "name": "omega_dm", "description": "Dark matter density = pi/12", "status": "confirmed", "predicted": {"v": 2618, "d": 10000, "r": 0}, "measured": {"v": 264, "d": 1000, "r": 0}, "source": "spec"},
+  {"id": 15, "name": "dm_baryon_ratio", "description": "DM/baryon = 22*pi/13", "status": "confirmed", "source": "spec"},
+  {"id": 16, "name": "primordial_dh", "description": "Primordial D/H 0.14% miss", "status": "confirmed", "source": "spec"},
+  {"id": 17, "name": "primordial_yp", "description": "Primordial He-4 Yp within 1sigma", "status": "confirmed", "source": "spec"}
+]

@@ -1,0 +1,13 @@
+{
+  "name": "immediate_falsifiers",
+  "rules": [{
+    "head": "",
+    "head_fact": {"predicate": "", "args": []},
+    "body": [
+      {"predicate": "pctrm.falsification.X.name", "args": [{"type": "variable", "variable": "Name"}]},
+      {"predicate": "pctrm.falsification.X.severity", "args": [{"type": "variable", "variable": "Severity"}]},
+      {"predicate": "pctrm.falsification.X.description", "args": [{"type": "variable", "variable": "Description"}]},
+      {"predicate": "eq", "args": [{"type": "variable", "variable": "Severity"}, {"type": "atom", "atom": "immediate"}]}
+    ]
+  }]
+}

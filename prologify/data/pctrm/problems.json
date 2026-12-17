@@ -1,0 +1,21 @@
+[
+  {"id": 1, "name": "per_hierarchy_moduli", "description": "Complete enumeration of moduli at each hierarchy boundary", "status": "critical", "blocks": ["mass_spectrum", "codata_masses"], "dependencies": []},
+  {"id": 2, "name": "si_bridge", "description": "Natural units to SI dimensional bridge", "status": "open", "blocks": ["codata_table"], "dependencies": []},
+  {"id": 3, "name": "ckm_pmns", "description": "Full CKM and PMNS matrix derivation", "status": "open", "blocks": ["mixing_matrices"], "dependencies": []},
+  {"id": 4, "name": "cp_violation", "description": "Jarlskog invariant from channel-state asymmetry", "status": "open", "blocks": ["cp_phase"], "dependencies": []},
+  {"id": 5, "name": "neutrino_masses", "description": "Dirac vs Majorana, absolute masses, ordering", "status": "open", "blocks": ["neutrino_sector"], "dependencies": ["per_hierarchy_moduli"]},
+  {"id": 6, "name": "confinement", "description": "Colour confinement from DAG toroidal flux tubes", "status": "open", "blocks": ["qcd_ir"], "dependencies": []},
+  {"id": 7, "name": "spin", "description": "Spin from dual-geometry sectors", "status": "open", "blocks": ["spin_statistics"], "dependencies": []},
+  {"id": 8, "name": "charge_quantisation", "description": "Why charge in units of e/3 and e", "status": "open", "blocks": ["charge_spectrum"], "dependencies": []},
+  {"id": 9, "name": "alpha_from_alphabet", "description": "Physical 1/137.036 as integer-alphabet expression", "status": "open", "blocks": ["precision_alpha"], "dependencies": ["per_hierarchy_moduli"]},
+  {"id": 10, "name": "dimensionality", "description": "Why 3D — currently taken as input", "status": "open", "blocks": ["fundamental_dim"], "dependencies": []},
+  {"id": 11, "name": "cosmological_constant", "description": "10^122 mismatch interpretation", "status": "open", "blocks": ["vacuum_energy"], "dependencies": []},
+  {"id": 12, "name": "baryon_asymmetry", "description": "Sakharov conditions in substrate terms", "status": "open", "blocks": ["matter_antimatter"], "dependencies": []},
+  {"id": 13, "name": "10tev_zero_crossing", "description": "K sum zero near 10 TeV survival at higher loops", "status": "open", "blocks": [], "dependencies": []},
+  {"id": 14, "name": "sector_splitting", "description": "Thorium-229 test design", "status": "open", "blocks": [], "dependencies": []},
+  {"id": 15, "name": "shor_scaling", "description": "Experimental data at sufficient precision", "status": "open", "blocks": [], "dependencies": []},
+  {"id": 16, "name": "absorb_emit_budget", "description": "Integration into VDR test framework", "status": "open", "blocks": [], "dependencies": []},
+  {"id": 17, "name": "bullet_cluster", "description": "Toroidal-flow DM model must explain lensing offset", "status": "open", "blocks": ["dm_model"], "dependencies": []},
+  {"id": 18, "name": "generation_count", "description": "Whether 3 generations derived from C(3,2)", "status": "open", "blocks": ["generation_mechanism"], "dependencies": []},
+  {"id": 19, "name": "koide_relation", "description": "K=2/3 from channel-closure mechanism", "status": "open", "blocks": ["lepton_masses"], "dependencies": ["per_hierarchy_moduli"]}
+]

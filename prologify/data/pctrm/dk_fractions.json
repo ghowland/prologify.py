@@ -1,0 +1,8 @@
+[
+  {"domain": "GR_18_tests", "d_percent": {"v": 89, "d": 1, "r": 0}, "k_percent": {"v": 11, "d": 1, "r": 0}, "source": "PHYS-44"},
+  {"domain": "GPS_engineering", "d_percent": {"v": 864, "d": 10, "r": 0}, "k_percent": {"v": 136, "d": 10, "r": 0}, "source": "higgs_battery"},
+  {"domain": "alpha_em_q2_0", "d_percent": {"v": 9797, "d": 100, "r": 0}, "k_percent": {"v": 203, "d": 100, "r": 0}, "source": "alpha_battery"},
+  {"domain": "alpha_em_MZ", "d_percent": {"v": 915, "d": 10, "r": 0}, "k_percent": {"v": 85, "d": 10, "r": 0}, "source": "alpha_battery"},
+  {"domain": "sin2_thetaW", "d_percent": {"v": 1021, "d": 10, "r": 0}, "k_percent": {"v": -21, "d": 10, "r": 0}, "source": "EW_battery"},
+  {"domain": "alpha2_inv", "d_percent": {"v": 9999, "d": 100, "r": 0}, "k_percent": {"v": 11, "d": 1000, "r": 0}, "source": "EW_battery"}
+]

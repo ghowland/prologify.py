@@ -1,0 +1,20 @@
+[
+  {"id": "MATH-1", "title": "Foundational Arithmetic", "depends_on": []},
+  {"id": "MATH-11", "title": "Proof of beta = pi/4", "depends_on": ["MATH-1"]},
+  {"id": "MATH-12", "title": "Toroidal Geometry", "depends_on": ["MATH-11"]},
+  {"id": "PHYS-18", "title": "Running Coupling Beta Coefficients", "depends_on": ["PHYS-63"]},
+  {"id": "PHYS-44", "title": "D/K Separation in GR", "depends_on": ["PHYS-18"]},
+  {"id": "PHYS-50", "title": "SM Reduction Work", "depends_on": ["MATH-12"]},
+  {"id": "PHYS-52", "title": "SM Reduction Continuation", "depends_on": ["PHYS-50"]},
+  {"id": "PHYS-53", "title": "SM Reduction Continuation", "depends_on": ["PHYS-52"]},
+  {"id": "PHYS-54", "title": "SM Reduction Continuation", "depends_on": ["PHYS-53"]},
+  {"id": "PHYS-58", "title": "Cosmological Parameters", "depends_on": ["PHYS-54"]},
+  {"id": "PHYS-59", "title": "Grover Algorithm Under CKW Ceiling", "depends_on": ["PHYS-63"]},
+  {"id": "PHYS-60", "title": "Shor Algorithm Under CKW Ceiling", "depends_on": ["PHYS-59"]},
+  {"id": "PHYS-61", "title": "Sequential vs Simultaneous Entanglement", "depends_on": ["PHYS-60"]},
+  {"id": "PHYS-62", "title": "Absorb-Emit Budget and Tunnelling", "depends_on": ["PHYS-58"]},
+  {"id": "PHYS-63", "title": "Gauge Groups from DAG Geometry", "depends_on": ["MATH-11"]},
+  {"id": "PHYS-64", "title": "Two Filters on Quantum Computation", "depends_on": ["PHYS-61", "PHYS-63"]},
+  {"id": "PHYS-65", "title": "Electroweak D/K Conservation", "depends_on": ["PHYS-44"]},
+  {"id": "PHYS-66", "title": "Complete Specification (this paper)", "depends_on": ["PHYS-65", "PHYS-64", "PHYS-62"]}
+]

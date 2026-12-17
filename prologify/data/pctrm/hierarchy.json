@@ -1,0 +1,9 @@
+[
+  {"level": 0, "name": "substrate", "description": "Cells, ticks, quiver", "example_solitons": ["cell", "tick", "quiver"]},
+  {"level": 1, "name": "subatomic", "description": "Quarks, leptons, gauge bosons", "example_solitons": ["electron", "up_quark", "photon", "gluon"]},
+  {"level": 2, "name": "nuclear", "description": "Nuclei, nuclear binding", "example_solitons": ["proton", "neutron", "deuteron"]},
+  {"level": 3, "name": "atomic", "description": "Atoms, ions", "example_solitons": ["hydrogen", "helium", "carbon"]},
+  {"level": 4, "name": "molecular", "description": "Molecules, chemical bonds", "example_solitons": ["water", "dna", "protein"]},
+  {"level": 5, "name": "macroscopic", "description": "Planets, stars, black holes", "example_solitons": ["earth", "sun", "sagittarius_a_star"]},
+  {"level": 6, "name": "cosmological", "description": "Galaxies, clusters, universal soliton", "example_solitons": ["milky_way", "virgo_cluster", "universal_soliton"]}
+]

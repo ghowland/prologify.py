@@ -1,0 +1,15 @@
+{
+  "beta_description": "pi/4 = L1/L2 metric conversion factor",
+  "beta": {"v": 1, "d": 4, "r": 0},
+  "beta_note": "Exact value is pi/4. This rational 1/4 is the coefficient; multiply by pi from vdr_constants for full value.",
+  "alpha_inv_tree": {"v": 139882, "d": 1000, "r": 0},
+  "alpha_inv_tree_exact": "3/sin^4(pi/8) = 139.882",
+  "sin2_tw_tree": {"v": 22654, "d": 100000, "r": 0},
+  "sin2_tw_tree_exact": "sin^2(pi/8)/(sin^2(pi/8)+sin^2(pi/4)) = 0.22654",
+  "alpha2_inv_tree": {"v": 31689, "d": 1000, "r": 0},
+  "channel_ceiling": {"v": 6, "d": 1, "r": 0},
+  "sub_quantum_floor": {"v": 14645, "d": 100000, "r": 0},
+  "sub_quantum_floor_exact": "sin^2(pi/8) = 0.14645",
+  "correction_48_49": {"v": 48, "d": 49, "r": 0},
+  "alpha_inv_corrected": {"v": 137028, "d": 1000, "r": 0}
+}

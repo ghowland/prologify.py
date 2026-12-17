@@ -1,0 +1,24 @@
+{
+  "primary": [
+    {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5},
+    {"value": 6}, {"value": 8}, {"value": 11}, {"value": 12},
+    {"value": 13}, {"value": 22}, {"value": 251}, {"value": 264}
+  ],
+  "secondary": [
+    {"value": 9}, {"value": 24}, {"value": 27}, {"value": 38},
+    {"value": 40}, {"value": 43}, {"value": 47}, {"value": 48},
+    {"value": 63}, {"value": 91}, {"value": 104}, {"value": 115},
+    {"value": 144}, {"value": 169}, {"value": 197}, {"value": 211},
+    {"value": 218}, {"value": 313}, {"value": 1015}, {"value": 5184},
+    {"value": 28259}
+  ],
+  "structural": {
+    "c_si": {"v": 299792458, "d": 1, "r": 0},
+    "generation_count": {"v": 3, "d": 1, "r": 0},
+    "gauge_indices": [
+      {"v": 1, "d": 1, "r": 0},
+      {"v": 2, "d": 1, "r": 0},
+      {"v": 3, "d": 1, "r": 0}
+    ]
+  }
+}

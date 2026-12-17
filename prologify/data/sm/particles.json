@@ -1,0 +1,19 @@
+{
+  "electron": {"mass": {"v": 5109989461, "d": 10000000000000, "r": 0}, "charge": {"v": -1, "d": 1, "r": 0}, "isospin_t3": {"v": -1, "d": 2, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "muon": {"mass": {"v": 1056583745, "d": 10000000000, "r": 0}, "charge": {"v": -1, "d": 1, "r": 0}, "isospin_t3": {"v": -1, "d": 2, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "tau": {"mass": {"v": 177686, "d": 100000, "r": 0}, "charge": {"v": -1, "d": 1, "r": 0}, "isospin_t3": {"v": -1, "d": 2, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "nu_e": {"mass": {"v": 0, "d": 1, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 1, "d": 2, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "nu_mu": {"mass": {"v": 0, "d": 1, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 1, "d": 2, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "nu_tau": {"mass": {"v": 0, "d": 1, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 1, "d": 2, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "u": {"mass": {"v": 216, "d": 100000, "r": 0}, "charge": {"v": 2, "d": 3, "r": 0}, "isospin_t3": {"v": 1, "d": 2, "r": 0}, "color_multiplicity": {"v": 3, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "d": {"mass": {"v": 467, "d": 100000, "r": 0}, "charge": {"v": -1, "d": 3, "r": 0}, "isospin_t3": {"v": -1, "d": 2, "r": 0}, "color_multiplicity": {"v": 3, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "s": {"mass": {"v": 93, "d": 1000, "r": 0}, "charge": {"v": -1, "d": 3, "r": 0}, "isospin_t3": {"v": -1, "d": 2, "r": 0}, "color_multiplicity": {"v": 3, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "c": {"mass": {"v": 1270, "d": 1000, "r": 0}, "charge": {"v": 2, "d": 3, "r": 0}, "isospin_t3": {"v": 1, "d": 2, "r": 0}, "color_multiplicity": {"v": 3, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "b": {"mass": {"v": 4180, "d": 1000, "r": 0}, "charge": {"v": -1, "d": 3, "r": 0}, "isospin_t3": {"v": -1, "d": 2, "r": 0}, "color_multiplicity": {"v": 3, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": null},
+  "t": {"mass": {"v": 172760, "d": 1000, "r": 0}, "charge": {"v": 2, "d": 3, "r": 0}, "isospin_t3": {"v": 1, "d": 2, "r": 0}, "color_multiplicity": {"v": 3, "d": 1, "r": 0}, "spin": {"v": 1, "d": 2, "r": 0}, "width": {"v": 1420, "d": 1000, "r": 0}},
+  "gamma": {"mass": {"v": 0, "d": 1, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 0, "d": 1, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 1, "r": 0}, "width": null},
+  "g": {"mass": {"v": 0, "d": 1, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 0, "d": 1, "r": 0}, "color_multiplicity": {"v": 8, "d": 1, "r": 0}, "spin": {"v": 1, "d": 1, "r": 0}, "width": null},
+  "W": {"mass": {"v": 80379, "d": 1000, "r": 0}, "charge": {"v": 1, "d": 1, "r": 0}, "isospin_t3": {"v": 0, "d": 1, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 1, "r": 0}, "width": {"v": 2085, "d": 1000, "r": 0}},
+  "Z": {"mass": {"v": 91188, "d": 1000, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 0, "d": 1, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 1, "d": 1, "r": 0}, "width": {"v": 2495, "d": 1000, "r": 0}},
+  "H": {"mass": {"v": 125100, "d": 1000, "r": 0}, "charge": {"v": 0, "d": 1, "r": 0}, "isospin_t3": {"v": 0, "d": 1, "r": 0}, "color_multiplicity": {"v": 1, "d": 1, "r": 0}, "spin": {"v": 0, "d": 1, "r": 0}, "width": {"v": 407, "d": 100000, "r": 0}}
+}

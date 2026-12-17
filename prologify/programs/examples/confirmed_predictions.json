@@ -1,0 +1,12 @@
+{
+  "name": "confirmed_predictions",
+  "rules": [{
+    "head": "",
+    "head_fact": {"predicate": "", "args": []},
+    "body": [
+      {"predicate": "pctrm.predictions.X.name", "args": [{"type": "variable", "variable": "Name"}]},
+      {"predicate": "pctrm.predictions.X.status", "args": [{"type": "variable", "variable": "Status"}]},
+      {"predicate": "eq", "args": [{"type": "variable", "variable": "Status"}, {"type": "atom", "atom": "confirmed"}]}
+    ]
+  }]
+}

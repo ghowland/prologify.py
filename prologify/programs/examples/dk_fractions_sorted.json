@@ -1,0 +1,13 @@
+{
+  "name": "dk_fractions_sorted",
+  "rules": [{
+    "head": "",
+    "head_fact": {"predicate": "", "args": []},
+    "body": [
+      {"predicate": "pctrm.dk_fractions.X.domain", "args": [{"type": "variable", "variable": "Domain"}]},
+      {"predicate": "pctrm.dk_fractions.X.d_percent", "args": [{"type": "variable", "variable": "DPercent"}]},
+      {"predicate": "pctrm.dk_fractions.X.k_percent", "args": [{"type": "variable", "variable": "KPercent"}]},
+      {"predicate": "pctrm.dk_fractions.X.source", "args": [{"type": "variable", "variable": "Source"}]}
+    ]
+  }]
+}

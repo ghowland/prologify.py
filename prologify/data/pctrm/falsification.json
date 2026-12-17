@@ -1,0 +1,18 @@
+[
+  {"id": 1, "name": "fourth_gauge_force", "description": "A fourth gauge force is discovered", "severity": "immediate", "target_date": null},
+  {"id": 2, "name": "proton_decay", "description": "Proton decay is observed", "severity": "immediate", "target_date": null},
+  {"id": 3, "name": "alpha2_varies", "description": "1/alpha2 varies by more than 1% from 31.69", "severity": "immediate", "target_date": null},
+  {"id": 4, "name": "gate_below_floor", "description": "A quantum gate operates with tangle below sin2(pi/8)", "severity": "immediate", "target_date": null},
+  {"id": 5, "name": "axion_detected", "description": "An axion is detected", "severity": "immediate", "target_date": null},
+  {"id": 6, "name": "dm_particles_detected", "description": "Dark matter particles are directly detected", "severity": "immediate", "target_date": null},
+  {"id": 7, "name": "n_eff_confirmed_304", "description": "N_eff confirmed at 3.04 by CMB Stage-4", "severity": "immediate", "target_date": "2030"},
+  {"id": 8, "name": "thorium_229_splitting", "description": "Sector splitting with thorium-229 clock", "severity": "strong", "target_date": "2028-2032"},
+  {"id": 9, "name": "shor_10_qubits", "description": "Shor on 10+ physical qubits without error correction", "severity": "strong", "target_date": null},
+  {"id": 10, "name": "sin2_tw_multiple_energies", "description": "sin2_thetaW at multiple energies (FCC-ee) K ordering must hold", "severity": "strong", "target_date": null},
+  {"id": 11, "name": "n_eff_measured_false", "description": "N_eff = 2.71 measured false by CMB Stage-4", "severity": "strong", "target_date": "2030"},
+  {"id": 12, "name": "g_measurement_precision", "description": "G measurement scatter is structural", "severity": "strong", "target_date": null},
+  {"id": 13, "name": "gravitational_free_particle", "description": "Gravitational time dilation for free particle must hold", "severity": "strong", "target_date": null},
+  {"id": 14, "name": "codata_alpha_48_49", "description": "48/49 prediction must remain within tree-to-CODATA gap", "severity": "weak", "target_date": null},
+  {"id": 15, "name": "higher_order_running", "description": "One-loop K fractions consistent with multi-loop SM", "severity": "weak", "target_date": null},
+  {"id": 16, "name": "10tev_zero_crossing", "description": "K sum zero crossing at 10 TeV must survive higher order", "severity": "weak", "target_date": null}
+]

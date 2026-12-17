@@ -1,0 +1,19 @@
+{
+  "name": "anomaly_cancellation",
+  "rules": [{
+    "head": "",
+    "head_fact": {"predicate": "", "args": []},
+    "body": [
+      {"predicate": "sm.particles.electron.charge", "args": [{"type": "variable", "variable": "Qe"}]},
+      {"predicate": "sm.particles.u.charge", "args": [{"type": "variable", "variable": "Qu"}]},
+      {"predicate": "sm.particles.u.color_multiplicity", "args": [{"type": "variable", "variable": "Ncu"}]},
+      {"predicate": "sm.particles.d.charge", "args": [{"type": "variable", "variable": "Qd"}]},
+      {"predicate": "sm.particles.d.color_multiplicity", "args": [{"type": "variable", "variable": "Ncd"}]},
+      {"predicate": "mul", "args": [{"type": "variable", "variable": "Qu"}, {"type": "variable", "variable": "Ncu"}, {"type": "variable", "variable": "QuNc"}]},
+      {"predicate": "mul", "args": [{"type": "variable", "variable": "Qd"}, {"type": "variable", "variable": "Ncd"}, {"type": "variable", "variable": "QdNc"}]},
+      {"predicate": "add", "args": [{"type": "variable", "variable": "Qe"}, {"type": "variable", "variable": "QuNc"}, {"type": "variable", "variable": "Sum1"}]},
+      {"predicate": "add", "args": [{"type": "variable", "variable": "Sum1"}, {"type": "variable", "variable": "QdNc"}, {"type": "variable", "variable": "Total"}]},
+      {"predicate": "eq", "args": [{"type": "variable", "variable": "Total"}, {"type": "vdr", "v": 0, "d": 1, "r": 0}]}
+    ]
+  }]
+}

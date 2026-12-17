@@ -1,0 +1,6 @@
+{
+  "b1": {"v": 41, "d": 10, "r": 0},
+  "b2": {"v": -19, "d": 6, "r": 0},
+  "b3": {"v": -7, "d": 1, "r": 0},
+  "description": "One-loop SM beta function coefficients for U(1), SU(2), SU(3)"
+}

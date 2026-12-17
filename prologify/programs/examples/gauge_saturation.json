@@ -1,0 +1,16 @@
+{
+  "name": "gauge_saturation",
+  "rules": [{
+    "head": "",
+    "head_fact": {"predicate": "", "args": []},
+    "body": [
+      {"predicate": "pctrm.gauge.index.U1", "args": [{"type": "variable", "variable": "N1"}]},
+      {"predicate": "pctrm.gauge.index.SU2", "args": [{"type": "variable", "variable": "N2"}]},
+      {"predicate": "pctrm.gauge.index.SU3", "args": [{"type": "variable", "variable": "N3"}]},
+      {"predicate": "add", "args": [{"type": "variable", "variable": "N1"}, {"type": "variable", "variable": "N2"}, {"type": "variable", "variable": "Sum12"}]},
+      {"predicate": "add", "args": [{"type": "variable", "variable": "Sum12"}, {"type": "variable", "variable": "N3"}, {"type": "variable", "variable": "Total"}]},
+      {"predicate": "pctrm.constants.channel_ceiling", "args": [{"type": "variable", "variable": "Ceiling"}]},
+      {"predicate": "eq", "args": [{"type": "variable", "variable": "Total"}, {"type": "variable", "variable": "Ceiling"}]}
+    ]
+  }]
+}

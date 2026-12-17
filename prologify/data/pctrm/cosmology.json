@@ -1,0 +1,17 @@
+{
+  "omega_b": {"v": 13, "d": 264, "r": 0},
+  "omega_b_description": "Baryon density = 13/264 = 0.04924",
+  "omega_dm": {"v": 2618, "d": 10000, "r": 0},
+  "omega_dm_description": "Dark matter density = pi/12 = 0.2618 (rational approximation)",
+  "omega_dm_exact": "pi/12",
+  "omega_lambda": {"v": 6889, "d": 10000, "r": 0},
+  "omega_lambda_description": "Dark energy density = (251 - 22*pi)/264 (rational approximation)",
+  "omega_lambda_exact": "(251 - 22*pi) / 264",
+  "dm_baryon_ratio": {"v": 53158, "d": 10000, "r": 0},
+  "dm_baryon_ratio_description": "DM/baryon = 22*pi/13 (rational approximation)",
+  "dm_baryon_ratio_exact": "22*pi/13",
+  "h0_ratio": {"v": 12, "d": 11, "r": 0},
+  "h0_ratio_description": "H0(SH0ES)/H0(Planck) = 12/11",
+  "n_eff": {"v": 271, "d": 100, "r": 0},
+  "n_eff_description": "Predicted effective neutrino species = 2.71 (standard: 3.044)"
+}

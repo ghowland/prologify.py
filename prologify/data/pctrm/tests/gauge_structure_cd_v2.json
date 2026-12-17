@@ -1,0 +1,12 @@
+{
+  "battery_name": "gauge_structure_cd_v2",
+  "total": 44,
+  "pass": 38,
+  "fail": 3,
+  "pending": 3,
+  "tests": [
+    {"id": 1, "name": "ceiling_equals_6", "status": "pass", "predicted": {"v": 6, "d": 1, "r": 0}, "measured": {"v": 6, "d": 1, "r": 0}, "tolerance": {"v": 0, "d": 1, "r": 0}, "deliberate": false},
+    {"id": 2, "name": "gauge_sum_saturates", "status": "pass", "predicted": {"v": 6, "d": 1, "r": 0}, "measured": {"v": 6, "d": 1, "r": 0}, "tolerance": {"v": 0, "d": 1, "r": 0}, "deliberate": false},
+    {"id": 3, "name": "su3_index_from_c32", "status": "pass", "predicted": {"v": 3, "d": 1, "r": 0}, "measured": {"v": 3, "d": 1, "r": 0}, "tolerance": {"v": 0, "d": 1, "r": 0}, "deliberate": false}
+  ]
+}
