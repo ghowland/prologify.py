@@ -8,7 +8,7 @@ import tempfile
 
 
 def test_path_not_found_diagnostics():
-    from core.types import PathNotFound
+    from prologify.core.types import PathNotFound
 
     pnf = PathNotFound(
         requested_path="store.items.5.name.extra",
@@ -24,7 +24,7 @@ def test_path_not_found_diagnostics():
 
 
 def test_json_file_mount_round_trip():
-    from mount.json_file_mount import JsonFileMount
+    from prologify.mount.json_file_mount import JsonFileMount
 
     data = {
         "items": [
@@ -64,7 +64,7 @@ def test_json_file_mount_round_trip():
         assert result == "axe", "got %s" % result
 
         # Path not found
-        from core.types import PathNotFound
+        from prologify.core.types import PathNotFound
         result = mount.resolve_path(["items", "99", "name"])
         assert isinstance(result, PathNotFound), "expected PathNotFound, got %s" % type(result)
         assert result.failed_segment == "99"
@@ -79,9 +79,9 @@ def test_json_file_mount_round_trip():
 
 
 def test_mount_registry_routing():
-    from mount.json_file_mount import JsonFileMount
-    from mount.mount_registry import MountRegistry
-    from core.types import PathNotFound
+    from prologify.mount.json_file_mount import JsonFileMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.core.types import PathNotFound
 
     data = {
         "items": [
@@ -127,9 +127,9 @@ def test_mount_registry_routing():
 
 
 def test_program_loader_round_trip():
-    from core.types import Term, Fact, Rule, RuleSet
-    from core.enums import TermType
-    from programs.program_loader import load_rule_set, save_rule_set, load_term, save_term
+    from prologify.core.types import Term, Fact, Rule, RuleSet
+    from prologify.core.enums import TermType
+    from prologify.programs.program_loader import load_rule_set, save_rule_set, load_term, save_term
 
     rule_set = RuleSet("test_query")
 
@@ -173,8 +173,8 @@ def test_program_loader_round_trip():
 
 
 def test_vdr_term_round_trip():
-    from programs.program_loader import load_term, save_term
-    from core.enums import TermType
+    from prologify.programs.program_loader import load_term, save_term
+    from prologify.core.enums import TermType
 
     # Test VDR term
     d = {"type": "vdr", "v": 13, "d": 264, "r": 0}
@@ -206,7 +206,7 @@ def test_vdr_term_round_trip():
 
 
 def test_is_variable_segment():
-    from engine.path_resolve import is_variable_segment
+    from prologify.engine.path_resolve import is_variable_segment
 
     assert is_variable_segment("X") == True
     assert is_variable_segment("Name") == True
@@ -220,7 +220,7 @@ def test_is_variable_segment():
 
 
 def test_term_equality():
-    from core.types import Term
+    from prologify.core.types import Term
 
     # Atom equality
     a1 = Term.init_atom("hello")
@@ -268,7 +268,7 @@ def test_term_equality():
 
 
 def test_term_to_text():
-    from core.types import Term
+    from prologify.core.types import Term
 
     assert "Atom: hello" == Term.init_atom("hello").to_text()
     assert "Var: X" == Term.init_variable("X").to_text()
@@ -280,7 +280,7 @@ def test_term_to_text():
 
 
 def test_term_is_unbound():
-    from core.types import Term
+    from prologify.core.types import Term
 
     assert Term.init_variable("X").is_unbound()
     assert not Term.init_atom("hello").is_unbound()
@@ -291,7 +291,7 @@ def test_term_is_unbound():
 
 
 def test_term_to_vdr_promotion():
-    from core.types import Term
+    from prologify.core.types import Term
 
     # Number to VDR
     t = Term.init_number(42)
@@ -312,7 +312,7 @@ def test_term_to_vdr_promotion():
 
 
 def test_query_result_accessors():
-    from core.types import QueryResult, Row, Term
+    from prologify.core.types import QueryResult, Row, Term
 
     qr = QueryResult()
     qr.columns = ["Name", "Value", "Count"]
@@ -340,7 +340,7 @@ def test_query_result_accessors():
 
 
 def test_result_set_path_of():
-    from core.types import ResultSet, Row, Term, PatternTemplate
+    from prologify.core.types import ResultSet, Row, Term, PatternTemplate
 
     rs = ResultSet()
     rs.columns = ["X", "Name"]
@@ -369,7 +369,7 @@ def test_result_set_path_of():
 
 
 def test_program_loader_invalid_type():
-    from programs.program_loader import load_term
+    from prologify.programs.program_loader import load_term
 
     try:
         load_term({"type": "bogus_type"})
@@ -380,7 +380,7 @@ def test_program_loader_invalid_type():
 
 
 def test_json_file_mount_list_children():
-    from mount.json_file_mount import JsonFileMount
+    from prologify.mount.json_file_mount import JsonFileMount
 
     data = {
         "alpha": 1,
@@ -419,8 +419,8 @@ def test_json_file_mount_list_children():
 
 
 def test_class_mount():
-    from mount.class_mount import ClassMount
-    from core.types import PathNotFound
+    from prologify.mount.class_mount import ClassMount
+    from prologify.core.types import PathNotFound
 
     store = {"x": 10, "y": 20}
 

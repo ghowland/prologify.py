@@ -3,9 +3,8 @@
 # No text parsing. JSON structure directly encodes Term/Fact/Rule.
 
 import json
-from core.enums import TermType
-from core.types import Term, Fact, Rule, RuleSet
-
+from prologify.core.enums import TermType
+from prologify.core.types import Term, Fact, Rule, RuleSet
 
 # Term type name to TermType int mapping
 _TERM_TYPE_MAP = {

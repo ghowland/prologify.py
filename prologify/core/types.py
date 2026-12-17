@@ -3,7 +3,7 @@
 # Each class is a data container with helper methods.
 # No inheritance hierarchy. No decorators.
 
-from core.enums import TermType
+from prologify.core.enums import TermType
 
 
 class Term:

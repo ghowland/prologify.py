@@ -2,8 +2,8 @@
 # VDR-specific builtin implementations.
 # All functions are procedural. Delegates to vdr-math.
 
-from core.enums import TermType
-from core.types import Term
+from prologify.core.enums import TermType
+from prologify.core.types import Term
 
 
 def promote_to_vdr(term):

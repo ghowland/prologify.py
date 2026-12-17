@@ -1,7 +1,7 @@
 # mount/mount_registry.py
 # Global mount table. Single point of entry for all path resolution.
 
-from core.types import PathNotFound
+from prologify.core.types import PathNotFound
 
 
 class MountRegistry:

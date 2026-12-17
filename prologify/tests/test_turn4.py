@@ -5,27 +5,27 @@ import json
 import os
 import tempfile
 
-from core.types import Term, Fact, Rule, RuleSet, Row, QueryResult
-from core.enums import TermType, PrologOperation
-from engine.silog_analysis import ColumnMap
-from engine.silog_engine import (
+from prologify.core.types import Term, Fact, Rule, RuleSet, Row, QueryResult
+from prologify.core.enums import TermType, PrologOperation
+from prologify.engine.silog_analysis import ColumnMap
+from prologify.engine.silog_engine import (
     EvalState, Relation, get_or_create_relation, relation_append,
 )
-from engine.silog_saturation import run_saturation, publish_head
-from engine.silog_query import (
+from prologify.engine.silog_saturation import run_saturation, publish_head
+from prologify.engine.silog_query import (
     search, search_full, ask, count, query,
     run_flow, run_flow_rule_set, FlowResult,
 )
-from engine.silog_flow import (
+from prologify.engine.silog_flow import (
     execute_flow, resolve_item_result, item_result_bool, FlowItemResult,
 )
-from engine.silog_helpers import (
+from prologify.engine.silog_helpers import (
     v, atom, num, vdr_term, goal,
     substitute_goals, substitute_rule_set,
     sort_rows, format_rows, extract_targets, render_term, term_less_than,
 )
-from mount.json_file_mount import JsonFileMount
-from mount.mount_registry import MountRegistry
+from prologify.mount.json_file_mount import JsonFileMount
+from prologify.mount.mount_registry import MountRegistry
 
 
 def _make_registry():

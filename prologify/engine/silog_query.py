@@ -1,14 +1,14 @@
 # engine/silog_query.py
 # Public query API: search, ask, count, query, run_flow.
 
-from core.types import Rule, Fact, Row, QueryResult, ResultSet, PatternTemplate
-from core.enums import TermType
-from engine.silog_analysis import ColumnMap, analyze_statement
-from engine.silog_engine import (
+from prologify.core.types import Rule, Fact, Row, QueryResult, ResultSet, PatternTemplate
+from prologify.core.enums import TermType
+from prologify.engine.silog_analysis import ColumnMap, analyze_statement
+from prologify.engine.silog_engine import (
     EvalState, eval_statement, copy_row, find_relation,
     get_or_create_relation, relation_append,
 )
-from engine.silog_saturation import publish_head
+from prologify.engine.silog_saturation import publish_head
 
 
 class FlowResult:
@@ -87,7 +87,7 @@ def query(registry, goals, sort_column="", ascending=True):
     """Execute goals, optionally sort, return QueryResult."""
     qr = search_full(registry, goals)
     if sort_column:
-        from engine.silog_helpers import sort_rows
+        from prologify.engine.silog_helpers import sort_rows
         sort_rows(qr, sort_column, ascending)
     return qr
 

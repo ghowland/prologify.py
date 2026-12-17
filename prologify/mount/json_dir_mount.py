@@ -6,9 +6,8 @@
 
 import json
 import os
-from core.types import PathNotFound
-from mount.data_mount import DataMount
-
+from prologify.core.types import PathNotFound
+from prologify.mount.data_mount import DataMount
 
 class JsonDirMount(DataMount):
     """Data mount backed by a directory tree of JSON files."""

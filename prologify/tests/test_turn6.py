@@ -8,11 +8,11 @@ import tempfile
 import shutil
 import subprocess
 
-from core.types import Term, Fact, Rule, RuleSet, Row, QueryResult
-from core.enums import TermType
-from display import format_query_result, format_term, format_value, format_path_not_found
-from core.types import PathNotFound
-from engine.silog_helpers import v, atom, num, vdr_term
+from prologify.core.types import Term, Fact, Rule, RuleSet, Row, QueryResult
+from prologify.core.enums import TermType
+from prologify.display import format_query_result, format_term, format_value, format_path_not_found
+from prologify.core.types import PathNotFound
+from prologify.engine.silog_helpers import v, atom, num, vdr_term
 
 
 def _project_root():
@@ -124,7 +124,7 @@ def test_format_value_plain():
 # --- Shell parser tests ---
 
 def test_shell_parse_simple_goal():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals("store.items.X.name(Name)")
     assert len(goals) == 1
     assert goals[0].predicate == "store.items.X.name"
@@ -135,7 +135,7 @@ def test_shell_parse_simple_goal():
 
 
 def test_shell_parse_multiple_goals():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals('store.items.X.name(Name), gte(Value, 50)')
     assert len(goals) == 2
     assert goals[0].predicate == "store.items.X.name"
@@ -145,7 +145,7 @@ def test_shell_parse_multiple_goals():
 
 
 def test_shell_parse_number_arg():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals("gte(X, 42)")
     assert len(goals) == 1
     assert goals[0].args[1].term_type == TermType.Number
@@ -154,7 +154,7 @@ def test_shell_parse_number_arg():
 
 
 def test_shell_parse_atom_arg():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals('eq(Name, "sword")')
     assert len(goals) == 1
     assert goals[0].args[1].term_type == TermType.Atom
@@ -169,7 +169,7 @@ def test_shell_parse_vdr_arg():
         print("SKIP: test_shell_parse_vdr_arg (vdr-math not installed)")
         return
 
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals("eq(X, [13, 264, 0])")
     assert len(goals) == 1
     assert goals[0].args[1].term_type == TermType.Vdr
@@ -178,7 +178,7 @@ def test_shell_parse_vdr_arg():
 
 
 def test_shell_parse_no_args():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals("some_relation")
     assert len(goals) == 1
     assert goals[0].predicate == "some_relation"
@@ -187,7 +187,7 @@ def test_shell_parse_no_args():
 
 
 def test_shell_parse_trailing_period():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals("store.items.X.name(Name).")
     assert len(goals) == 1
     assert goals[0].predicate == "store.items.X.name"
@@ -195,7 +195,7 @@ def test_shell_parse_trailing_period():
 
 
 def test_shell_parse_bare_atom():
-    from prologify import _parse_shell_goals
+    from prologify.prologify import _parse_shell_goals
     goals = _parse_shell_goals("eq(Name, sword)")
     assert len(goals) == 1
     # bare lowercase is an atom
@@ -207,7 +207,7 @@ def test_shell_parse_bare_atom():
 # --- Config tests ---
 
 def test_config_round_trip():
-    from prologify import load_config, save_config
+    from prologify.prologify import load_config, save_config
     old_cwd = os.getcwd()
     tmpdir = tempfile.mkdtemp()
     try:
@@ -224,7 +224,7 @@ def test_config_round_trip():
 
 
 def test_config_missing_file():
-    from prologify import load_config
+    from prologify.prologify import load_config
     old_cwd = os.getcwd()
     tmpdir = tempfile.mkdtemp()
     try:
@@ -252,10 +252,10 @@ def test_integration_gauge_saturation():
         print("SKIP: test_integration_gauge_saturation (data/pctrm not found)")
         return
 
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from programs.program_loader import load_rule_set
-    from engine.silog_query import run_flow_rule_set
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.programs.program_loader import load_rule_set
+    from prologify.engine.silog_query import run_flow_rule_set
 
     registry = MountRegistry()
     registry.register(JsonDirMount("pctrm", pctrm_data))
@@ -284,10 +284,10 @@ def test_integration_confirmed_predictions():
         print("SKIP: test_integration_confirmed_predictions (data/pctrm not found)")
         return
 
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from programs.program_loader import load_rule_set
-    from engine.silog_query import run_flow_rule_set
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.programs.program_loader import load_rule_set
+    from prologify.engine.silog_query import run_flow_rule_set
 
     registry = MountRegistry()
     registry.register(JsonDirMount("pctrm", pctrm_data))
@@ -322,10 +322,10 @@ def test_integration_anomaly_cancellation():
         print("SKIP: test_integration_anomaly_cancellation (data/sm not found)")
         return
 
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from programs.program_loader import load_rule_set
-    from engine.silog_query import run_flow_rule_set
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.programs.program_loader import load_rule_set
+    from prologify.engine.silog_query import run_flow_rule_set
 
     registry = MountRegistry()
     registry.register(JsonDirMount("sm", sm_data))
@@ -354,10 +354,10 @@ def test_integration_hierarchy():
         print("SKIP: test_integration_hierarchy (data/pctrm not found)")
         return
 
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from programs.program_loader import load_rule_set
-    from engine.silog_query import run_flow_rule_set
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.programs.program_loader import load_rule_set
+    from prologify.engine.silog_query import run_flow_rule_set
 
     registry = MountRegistry()
     registry.register(JsonDirMount("pctrm", pctrm_data))
@@ -386,10 +386,10 @@ def test_integration_immediate_falsifiers():
         print("SKIP: test_integration_immediate_falsifiers (data/pctrm not found)")
         return
 
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from programs.program_loader import load_rule_set
-    from engine.silog_query import run_flow_rule_set
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.programs.program_loader import load_rule_set
+    from prologify.engine.silog_query import run_flow_rule_set
 
     registry = MountRegistry()
     registry.register(JsonDirMount("pctrm", pctrm_data))
@@ -407,7 +407,7 @@ def test_integration_immediate_falsifiers():
 
 def test_integration_display_output():
     """Verify display format for a query with mixed types."""
-    from core.types import QueryResult, Row
+    from prologify.core.types import QueryResult, Row
     qr = QueryResult()
     qr.columns = ["Name", "Value", "Count"]
     qr.rows = [
@@ -432,10 +432,10 @@ def test_integration_program_round_trip():
         print("SKIP: test_integration_program_round_trip (data/sm not found)")
         return
 
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from programs.program_loader import save_rule_set, load_rule_set
-    from engine.silog_query import run_flow_rule_set
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.programs.program_loader import save_rule_set, load_rule_set
+    from prologify.engine.silog_query import run_flow_rule_set
 
     registry = MountRegistry()
     registry.register(JsonDirMount("sm", sm_data))
@@ -473,10 +473,10 @@ def test_integration_shell_parser_full():
         print("SKIP: test_integration_shell_parser_full (data/pctrm not found)")
         return
 
-    from prologify import _parse_shell_goals
-    from mount.json_dir_mount import JsonDirMount
-    from mount.mount_registry import MountRegistry
-    from engine.silog_query import search_full
+    from prologify.prologify import _parse_shell_goals
+    from prologify.mount.json_dir_mount import JsonDirMount
+    from prologify.mount.mount_registry import MountRegistry
+    from prologify.engine.silog_query import search_full
 
     registry = MountRegistry()
     registry.register(JsonDirMount("pctrm", pctrm_data))
@@ -497,9 +497,9 @@ def test_integration_mount_set_requery():
         with os.fdopen(fd, "w") as f:
             json.dump(data, f)
 
-        from mount.json_file_mount import JsonFileMount
-        from mount.mount_registry import MountRegistry
-        from engine.silog_query import search_full
+        from prologify.mount.json_file_mount import JsonFileMount
+        from prologify.mount.mount_registry import MountRegistry
+        from prologify.engine.silog_query import search_full
 
         mount = JsonFileMount("temp", path)
         mount.load()

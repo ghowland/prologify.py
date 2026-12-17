@@ -1,9 +1,8 @@
 # engine/silog_helpers.py
 # Term builders, substitution, sort, format, extraction.
 
-from core.enums import TermType
-from core.types import Term, Fact, Rule, RuleSet, Row, QueryResult
-
+from prologify.core.enums import TermType
+from prologify.core.types import Term, Fact, Rule, RuleSet, Row, QueryResult
 
 # --- Term builders ---
 

@@ -5,18 +5,18 @@ import json
 import os
 import tempfile
 
-from core.types import Term, Fact, Rule, Row
-from core.enums import TermType, GoalClass, BuiltinOp
-from engine.silog_analysis import ColumnMap, analyze_statement
-from engine.silog_engine import (
+from prologify.core.types import Term, Fact, Rule, Row
+from prologify.core.enums import TermType, GoalClass, BuiltinOp
+from prologify.engine.silog_analysis import ColumnMap, analyze_statement
+from prologify.engine.silog_engine import (
     EvalState, Relation, eval_statement, term_test_equals,
     find_relation, get_or_create_relation, relation_append,
     row_hash, pass_relation, pass_negation, pass_aggregate,
     Staged, bound_value, new_row_from, copy_row,
 )
-from engine import vdr_builtins
-from mount.json_file_mount import JsonFileMount
-from mount.mount_registry import MountRegistry
+from prologify.engine import vdr_builtins
+from prologify.mount.json_file_mount import JsonFileMount
+from prologify.mount.mount_registry import MountRegistry
 
 
 def _make_registry():

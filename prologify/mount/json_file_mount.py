@@ -2,9 +2,8 @@
 # Data mount backed by a single JSON file.
 
 import json
-from core.types import PathNotFound
-from mount.data_mount import DataMount
-
+from prologify.core.types import PathNotFound
+from prologify.mount.data_mount import DataMount
 
 class JsonFileMount(DataMount):
     """Data mount backed by a JSON file.

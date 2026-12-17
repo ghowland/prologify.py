@@ -2,8 +2,8 @@
 # Display formatting for query results and terms.
 # VDR values display as [V, D, R]  (float) — exact triple first, lossy float spaced after.
 
-from core.enums import TermType
-from core.types import PathNotFound
+from prologify.core.enums import TermType
+from prologify.core.types import PathNotFound
 
 
 def format_term(term):

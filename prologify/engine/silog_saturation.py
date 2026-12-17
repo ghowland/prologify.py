@@ -2,10 +2,10 @@
 # Fixed-point iteration for headed rules.
 # Saturation: run all headed rules in layered order until no new relation rows appear.
 
-from core.enums import TermType
-from core.types import Term, Row
-from engine.silog_analysis import ColumnMap, analyze_statement, layer_rules
-from engine.silog_engine import (
+from prologify.core.enums import TermType
+from prologify.core.types import Term, Row
+from prologify.engine.silog_analysis import ColumnMap, analyze_statement, layer_rules
+from prologify.engine.silog_engine import (
     EvalState, Relation, eval_statement, copy_row,
     get_or_create_relation, relation_append, find_relation,
     bound_value, row_hash,

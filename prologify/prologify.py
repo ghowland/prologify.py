@@ -7,16 +7,16 @@ import json
 import os
 import sys
 
-from core.types import Term, Fact, Rule, RuleSet, PathNotFound
-from core.enums import TermType
-from mount.json_file_mount import JsonFileMount
-from mount.json_dir_mount import JsonDirMount
-from mount.mount_registry import MountRegistry
-from engine.silog_query import search_full, ask, count, query, run_flow_rule_set
-from engine.silog_flow import execute_flow
-from engine.silog_helpers import v, atom, num, vdr_term, goal, sort_rows, format_rows, render_term
-from programs.program_loader import load_rule_set
-from display import format_query_result, format_path_not_found, format_value, format_term
+from prologify.core.types import Term, Fact, Rule, RuleSet, PathNotFound
+from prologify.core.enums import TermType
+from prologify.mount.json_file_mount import JsonFileMount
+from prologify.mount.json_dir_mount import JsonDirMount
+from prologify.mount.mount_registry import MountRegistry
+from prologify.engine.silog_query import search_full, ask, count, query, run_flow_rule_set
+from prologify.engine.silog_flow import execute_flow
+from prologify.engine.silog_helpers import v, atom, num, vdr_term, goal, sort_rows, format_rows, render_term
+from prologify.programs.program_loader import load_rule_set
+from prologify.display import format_query_result, format_path_not_found, format_value, format_term
 
 
 CONFIG_FILE = "prologify_config.json"
@@ -66,7 +66,7 @@ def build_registry(config):
 
         elif mount_type == "class" and entry.get("class", "") == "vdr_constants_mount.VdrConstantMount":
             try:
-                from mount.vdr_constants_mount import VdrConstantMount
+                from prologify.mount.vdr_constants_mount import VdrConstantMount
                 mount = VdrConstantMount()
                 registry.register(mount)
             except ImportError:
@@ -606,7 +606,7 @@ def raw_input_compat(prompt):
 
 def _result_set_to_query_result(sealed):
     """Convert a ResultSet to a QueryResult for display."""
-    from core.types import QueryResult
+    from prologify.core.types import QueryResult
     qr = QueryResult()
     qr.columns = sealed.columns
     qr.rows = sealed.rows

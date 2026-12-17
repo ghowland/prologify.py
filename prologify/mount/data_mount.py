@@ -2,7 +2,7 @@
 # Base class for all data sources.
 # Subclasses implement resolve_path, list_children, set_value.
 
-from core.types import PathNotFound
+from prologify.core.types import PathNotFound
 
 
 class DataMount:

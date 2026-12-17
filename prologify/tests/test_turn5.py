@@ -7,12 +7,12 @@ import sys
 import tempfile
 import shutil
 
-from core.types import Term, Fact, PathNotFound
-from core.enums import TermType
-from mount.json_dir_mount import JsonDirMount
-from mount.mount_registry import MountRegistry
-from engine.silog_query import search_full, ask, count, query
-from engine.silog_helpers import v, atom, num, vdr_term, goal
+from prologify.core.types import Term, Fact, PathNotFound
+from prologify.core.enums import TermType
+from prologify.mount.json_dir_mount import JsonDirMount
+from prologify.mount.mount_registry import MountRegistry
+from prologify.engine.silog_query import search_full, ask, count, query
+from prologify.engine.silog_helpers import v, atom, num, vdr_term, goal
 
 
 def _project_root():
@@ -398,7 +398,7 @@ def test_vdr_constants_mount():
         print("SKIP: test_vdr_constants_mount (vdr-math not installed)")
         return
 
-    from mount.vdr_constants_mount import VdrConstantMount
+    from prologify.mount.vdr_constants_mount import VdrConstantMount
 
     mount = VdrConstantMount()
     registry = MountRegistry()

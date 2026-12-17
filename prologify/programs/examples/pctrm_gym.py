@@ -19,17 +19,18 @@ import sys
 # When run as script, add parent to path
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 _PROLOGIFY_ROOT = os.path.abspath(os.path.join(_THIS_DIR, "..", ".."))
-if _PROLOGIFY_ROOT not in sys.path:
-    sys.path.insert(0, _PROLOGIFY_ROOT)
+_REPO_ROOT = os.path.abspath(os.path.join(_PROLOGIFY_ROOT, ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-from core.types import Term, Fact, Rule, RuleSet, PathNotFound, QueryResult
-from core.enums import TermType
-from mount.json_file_mount import JsonFileMount
-from mount.json_dir_mount import JsonDirMount
-from mount.mount_registry import MountRegistry
-from engine.silog_query import search, search_full, ask, count, run_flow_rule_set
-from engine.silog_helpers import v, atom, num, vdr_term, goal, sort_rows, format_rows, render_term
-from programs.program_loader import load_rule_set
+from prologify.core.types import Term, Fact, Rule, RuleSet, PathNotFound, QueryResult
+from prologify.core.enums import TermType
+from prologify.mount.json_file_mount import JsonFileMount
+from prologify.mount.json_dir_mount import JsonDirMount
+from prologify.mount.mount_registry import MountRegistry
+from prologify.engine.silog_query import search, search_full, ask, count, run_flow_rule_set
+from prologify.engine.silog_helpers import v, atom, num, vdr_term, goal, sort_rows, format_rows, render_term
+from prologify.programs.program_loader import load_rule_set
 
 
 # ---------------------------------------------------------------------------

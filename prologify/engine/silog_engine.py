@@ -3,11 +3,10 @@
 # No analysis here — that is silog_analysis. This module only evaluates.
 
 import sys
-from core.enums import TermType, GoalClass, BuiltinOp, LeafKind
-from core.types import Term, Row, PathNotFound
-from engine.path_resolve import is_variable_segment
-from engine import vdr_builtins
-
+from prologify.core.enums import TermType, GoalClass, BuiltinOp, LeafKind
+from prologify.core.types import Term, Row, PathNotFound
+from prologify.engine.path_resolve import is_variable_segment
+from prologify.engine import vdr_builtins
 
 MAX_STAGED = 12
 

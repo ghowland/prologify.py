@@ -3,11 +3,10 @@
 # Runs a sequence of named items, each performing an operation.
 
 import sys
-from core.types import Term, Fact, Rule, RuleSet, QueryResult, Row
-from core.enums import TermType, PrologOperation
-from engine.silog_query import run_flow_rule_set, search_full
-from programs.program_loader import load_rule_set, load_rule
-
+from prologify.core.types import Term, Fact, Rule, RuleSet, QueryResult, Row
+from prologify.core.enums import TermType, PrologOperation
+from prologify.engine.silog_query import run_flow_rule_set, search_full
+from prologify.programs.program_loader import load_rule_set, load_rule
 
 class FlowItemResult:
     """Result of one flow item execution."""
@@ -108,7 +107,7 @@ def _run_item_query(registry, item, results):
 
     sort_col = item.get("sort_column", "")
     if sort_col:
-        from engine.silog_helpers import sort_rows
+        from prologify.engine.silog_helpers import sort_rows
         ascending = item.get("sort_ascending", True)
         sort_rows(ir.result, sort_col, ascending)
 

@@ -1,9 +1,8 @@
 # mount/vdr_constants_mount.py
 # ClassMount exposing Q335 transcendental constants as VDR values.
 
-from mount.class_mount import ClassMount
-from core.types import PathNotFound
-
+from prologify.mount.class_mount import ClassMount
+from prologify.core.types import PathNotFound
 
 class VdrConstantMount(ClassMount):
     """Data mount exposing Q335 transcendental constants.

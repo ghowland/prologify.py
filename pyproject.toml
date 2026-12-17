@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prologify"
+version = "0.1.1"
+description = "Prolog reasoning as pure data structures: unification, backtracking, and saturation without Prolog syntax"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [
+    {name = "Geoff Skinner"},
+]
+keywords = ["prolog", "logic", "reasoning", "datalog", "constraint", "query", "unification"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Libraries",
+]
+
+dependencies = ["vdr-math"]
+
+[project.optional-dependencies]
+
+[project.scripts]
+prologify = "prologify.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/gskinner/prologify.py"
+Repository = "https://github.com/gskinner/prologify.py"
+Documentation = "https://github.com/gskinner/prologify.py/tree/main/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["prologify"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "prologify/**/*.py",
+    "prologify/data/**/*.json",
+    "prologify/programs/**/*.json",
+    "README.md",
+    "LICENSE",
+    "pyproject.toml",
+]

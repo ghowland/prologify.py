@@ -1,8 +1,8 @@
 # mount/class_mount.py
 # Data mount backed by callable functions.
 
-from core.types import PathNotFound
-from mount.data_mount import DataMount
+from prologify.core.types import PathNotFound
+from prologify.mount.data_mount import DataMount
 
 
 class ClassMount(DataMount):

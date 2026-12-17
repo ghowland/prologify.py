@@ -5,15 +5,15 @@ import json
 import os
 import tempfile
 
-from core.types import Term, Fact, Rule, RuleSet
-from core.enums import TermType, GoalClass, BuiltinOp
-from engine.silog_analysis import (
+from prologify.core.types import Term, Fact, Rule, RuleSet
+from prologify.core.enums import TermType, GoalClass, BuiltinOp
+from prologify.engine.silog_analysis import (
     ColumnMap, analyze_goal, analyze_statement, builtin_from_name,
     is_aggregate, order_goals, layer_rules, AnalyzedStatement,
     AnalyzedGoal, validate_builtin_arity,
 )
-from mount.json_file_mount import JsonFileMount
-from mount.mount_registry import MountRegistry
+from prologify.mount.json_file_mount import JsonFileMount
+from prologify.mount.mount_registry import MountRegistry
 
 
 def _make_registry():

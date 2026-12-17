@@ -4,10 +4,9 @@
 # No evaluation happens here. Pure structural analysis.
 
 import sys
-from core.enums import TermType, GoalClass, BuiltinOp, LeafKind
-from core.types import Term, Fact, Rule, PatternTemplate, PathNotFound
-from engine.path_resolve import is_variable_segment
-
+from prologify.core.enums import TermType, GoalClass, BuiltinOp, LeafKind
+from prologify.core.types import Term, Fact, Rule, PatternTemplate, PathNotFound
+from prologify.engine.path_resolve import is_variable_segment
 
 MAX_VARS = 16
 MAX_GOALS = 16
