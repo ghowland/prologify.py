@@ -227,15 +227,43 @@ def build_pattern_plan(columns, goal, registry, pattern_index, source):
     record_seg_found = False
     tail_start = -1
 
+    # First pass: find the first variable segment — that is the enumeration point.
+    # All literal segments before it are part of the fixed prefix.
+    # All segments after it (variable or literal) are tail steps.
+    # A segment that starts uppercase but matches an actual child key in the mount
+    # is a literal, not a variable. Probe the mount to distinguish.
+    is_var_seg = [False] * len(segs)
+    for seg_i in range(1, len(segs)):
+        seg = segs[seg_i]
+        if not is_variable_segment(seg):
+            continue
+        # Probe: does this segment name exist as a child key at its parent position?
+        parent_parts = []
+        for pi in range(0, seg_i):
+            parent_parts.append(segs[pi])
+        parent_path = ".".join(parent_parts)
+        children = registry.list_children(parent_path)
+        if seg in children:
+            # This uppercase segment is an actual key in the data: treat as literal
+            is_var_seg[seg_i] = False
+        else:
+            is_var_seg[seg_i] = True
+
+    first_var_seg = -1
+    for seg_i in range(1, len(segs)):
+        if is_var_seg[seg_i]:
+            first_var_seg = seg_i
+            break
+
     for seg_i in range(1, len(segs)):
         seg = segs[seg_i]
         is_last = (seg_i == len(segs) - 1)
 
-        if is_variable_segment(seg):
+        if is_var_seg[seg_i]:
             col = columns.assign(seg, pattern_index)
             goal.segment_var_cols[seg_i] = col
 
-            if not record_seg_found:
+            if seg_i == first_var_seg and not record_seg_found:
                 # This is the record-level variable (enumeration point)
                 plan.record_segment_index = seg_i
                 plan.record_var_col = col
@@ -282,11 +310,9 @@ def build_pattern_plan(columns, goal, registry, pattern_index, source):
         else:
             # Literal segment
             if not record_seg_found:
-                # Literal before any variable: this is a fixed record id
-                plan.record_segment_index = seg_i
-                plan.record_literal = seg
-                record_seg_found = True
-                tail_start = seg_i + 1
+                # Literal before any variable (or no variables at all): part of the fixed prefix, skip.
+                # The record position will be set after the loop for all-literal paths.
+                pass
             else:
                 # Literal in the tail
                 step = TailStep()
@@ -297,11 +323,36 @@ def build_pattern_plan(columns, goal, registry, pattern_index, source):
                 plan.tail_steps.append(step)
 
     if not record_seg_found:
-        # No variable or literal at record position: the whole path is literal
-        # This is fine — it resolves to a single value
-        plan.record_segment_index = 1
-        plan.record_literal = segs[1] if len(segs) > 1 else ""
-        tail_start = 2
+        # All-literal path: no variable segments.
+        # Check if any segment is an integer — if so, treat it as the record id
+        # so the pattern pass can do a targeted lookup.
+        found_int_seg = -1
+        for seg_i in range(1, len(segs)):
+            try:
+                int(segs[seg_i])
+                found_int_seg = seg_i
+                break
+            except ValueError:
+                pass
+
+        if found_int_seg != -1:
+            plan.record_segment_index = found_int_seg
+            plan.record_literal = segs[found_int_seg]
+            # Build tail steps for segments after the integer
+            for seg_i in range(found_int_seg + 1, len(segs)):
+                step = TailStep()
+                step.kind = "key"
+                step.segment_text = segs[seg_i]
+                step.literal_value = segs[seg_i]
+                step.seg_index = seg_i
+                plan.tail_steps.append(step)
+        else:
+            # Purely dict-key path: resolve the full dotted path directly.
+            plan.record_segment_index = -1
+            plan.record_literal = ""
+            plan.tail_steps = []
+
+        record_seg_found = True
 
     # Determine leaf kind by probing the mount with a fully literal path
     probe_parts = []

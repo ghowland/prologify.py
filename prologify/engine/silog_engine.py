@@ -278,7 +278,17 @@ def _pattern_enumerate(state, goal, row, staged, out_rows):
     registry = state.registry
     segs = goal.segments
 
-    if plan.record_var_col != -1:
+    if plan.record_segment_index == -1 and plan.record_var_col == -1 and not plan.record_literal:
+        # All-literal path: resolve the full dotted predicate directly
+        full_path = goal.predicate
+        value = state.registry.resolve(full_path)
+        if isinstance(value, PathNotFound):
+            return
+        leaf_term = _value_to_term(value, plan.leaf_kind)
+        if leaf_term is None:
+            return
+        unify_leaf_and_emit(state, goal, row, staged, leaf_term, out_rows)
+    elif plan.record_var_col != -1:
         # Variable at record position
         existing = bound_value(row, staged, plan.record_var_col)
         if existing is not None:

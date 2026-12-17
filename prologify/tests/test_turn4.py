@@ -444,9 +444,9 @@ def test_resolve_item_result():
     assert resolve_item_result(results, -1, "second") is r1
     assert resolve_item_result(results, -1, "nonexistent") is None
 
-    # Negative index from back
-    assert resolve_item_result(results, -1, "") is r2
-    assert resolve_item_result(results, -2, "") is r1
+    # Negative index from back (-1 is the sentinel for "use name", so -2 is last, -3 is second-to-last)
+    assert resolve_item_result(results, -2, "") is r2
+    assert resolve_item_result(results, -3, "") is r1
 
     print("PASS: test_resolve_item_result")
 
@@ -775,4 +775,3 @@ def run_all():
 
 if __name__ == "__main__":
     run_all()
-    

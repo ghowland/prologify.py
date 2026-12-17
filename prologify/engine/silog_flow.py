@@ -40,10 +40,12 @@ def resolve_item_result(results, index, name):
             if index < len(results):
                 return results[index]
             return None
-        # Negative index from back
-        back = -index
-        if back <= len(results):
-            return results[len(results) - back]
+        # Negative index from back: -2 = last, -3 = second-to-last, etc.
+        # Map: -2 -> results[-1], -3 -> results[-2]
+        py_index = index + 1  # -2 -> -1, -3 -> -2
+        abs_index = len(results) + py_index
+        if 0 <= abs_index < len(results):
+            return results[abs_index]
         return None
 
     if not name:
