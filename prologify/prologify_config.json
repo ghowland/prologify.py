@@ -1,0 +1,7 @@
+{
+  "mounts": [
+    {"name": "pctrm", "type": "json_dir", "path": "data/pctrm"},
+    {"name": "sm", "type": "json_dir", "path": "data/sm"},
+    {"name": "vdr_constants", "type": "class", "class": "vdr_constants_mount.VdrConstantMount"}
+  ]
+}
