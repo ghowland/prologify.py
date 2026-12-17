@@ -102,6 +102,72 @@ The program executes 10 sections in sequence:
 
 10. **Self-join** — compares all pairs of heavy particles to find the 21 ordered pairs where particle A is heavier than particle B, demonstrating variable-scoped cross-product with filtering.
 
+## Experiments
+
+The experiment system manages computational physics experiments as self-contained directories. Each experiment has an input file with VDR data, a computation module (Python or PLF), and a generated output file with provenance tracking.
+
+### Run the built-in example
+
+```
+prologify experiment run example_anomaly --dir prologify/experiments
+```
+
+Output:
+
+```
+  Anomaly Cancellation Check
+  Qe       = [-1, 1, 0]
+  3*Qu     = [2, 1, 0]
+  3*Qd     = [-1, 1, 0]
+  Total    = [0, 1, 0]
+  Verified = PASS
+```
+
+The example verifies SM anomaly cancellation: Qe + 3Qu + 3Qd = 0 in exact VDR arithmetic.
+
+### Create and run your own experiment
+
+```
+prologify experiment create my_experiment
+```
+
+This creates `experiments/my_experiment/` with template `input.json` and `experiment.py` files. Edit the input data, write the computation, then run:
+
+```
+prologify experiment run my_experiment
+```
+
+### Query experiment results from the REPL
+
+```
+prologify
+```
+
+```
+?- :experiment mount "prologify/experiments"
+?- :experiment list
+?- :experiment run example_anomaly
+?- experiment.example_anomaly.output.total(T).
+?- experiment.example_anomaly.output.cancellation_verified(V).
+```
+
+Experiment inputs and outputs are accessible through the same dotted path notation used for all other data sources. The experiment mount tracks status (pending, done, stale), resolves cross-experiment imports, and computes provenance chains for every output value.
+
+### CLI commands
+
+```
+prologify experiment list                              # List experiments with status
+prologify experiment run <name>                        # Run one experiment
+prologify experiment runall                            # Run all in dependency order
+prologify experiment create <name>                     # Create from template
+prologify experiment report <name>                     # Display saved output
+prologify experiment program <name>                    # Run an ordered program
+```
+
+Use `--dir <path>` to specify the experiments directory (default: `experiments`).
+
+Full reference: [docs/experiments.md](docs/experiments.md)
+
 ## PLF Syntax
 
 PLF is a text syntax for writing queries, rules, and directives. It is not a programming language. The parser translates PLF text into the same Term, Fact, Rule, and RuleSet data structures the engine executes.
