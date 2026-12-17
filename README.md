@@ -9,13 +9,63 @@ All arithmetic defaults to exact integer math through VDR (Value, Denominator, R
 ## Install
 
 ```
-git clone <repo>
-cd prologify
-pip install vdr-math  # optional, enables exact rational arithmetic
-python prologify.py shell
+pip install prologify
 ```
 
-Python 3.8+. No dependencies for core operation. `vdr-math` enables VDR term types and exact arithmetic builtins.
+This installs prologify and its dependency `vdr-math` for exact rational arithmetic.
+
+For development from source:
+
+```
+git clone <repo>
+cd prologify.py
+pip install -e .
+```
+
+Python 3.8+. VDR arithmetic is always available.
+
+## Quick Start
+
+```python
+from prologify import (
+    Term, Fact, Rule, RuleSet,
+    MountRegistry, JsonDirMount,
+    search, search_full, ask, count, query,
+    v, atom, num, vdr_term, goal,
+    load_rule_set,
+)
+
+# Mount data
+registry = MountRegistry()
+registry.register(JsonDirMount("pctrm", "data/pctrm"))
+registry.register(JsonDirMount("sm", "data/sm"))
+
+# Query: all particles with charge 2/3
+result = search_full(registry, [
+    Fact("sm.particles.X.charge", [vdr_term(2, 3, 0)]),
+    Fact("sm.particles.X.mass", [v("Mass")]),
+])
+for row in result.rows:
+    x_col = result.col("X")
+    mass_col = result.col("Mass")
+    print(row.cols[x_col].atom_str, row.cols[mass_col].to_text())
+
+# Ask: does a channel with gauge index 3 exist?
+exists = ask(registry, [
+    Fact("pctrm.channels.X.gauge_index", [num(3)]),
+])
+
+# Count: how many predictions are confirmed?
+n = count(registry, [
+    Fact("pctrm.predictions.X.status", [atom("confirmed")]),
+])
+
+# Query with sort
+sorted_result = query(registry, [
+    Fact("pctrm.predictions.X.name", [v("Name")]),
+    Fact("pctrm.predictions.X.id", [v("Id")]),
+], sort_column="Id", ascending=True)
+```
 
 ## What This Is
 
@@ -32,8 +82,9 @@ The result is Prolog's full power — unification, backtracking, constraint prop
 ```
 prologify/
   prologify.py              CLI entry point and interactive shell
+  cli.py                    Console script entry point (pip install)
   display.py                Query result formatting
-  prologify_config.json     Mount registry persistence
+  __init__.py               Package exports
   core/
     types.py                Term, Fact, Rule, RuleSet, KnowledgeBase, Row, QueryResult, PathNotFound
     enums.py                TermType, GoalClass, BuiltinOp, ComparisonType, PrologOperation, LeafKind
@@ -126,6 +177,8 @@ Data sources are registered by name. The first segment of a dotted path routes t
 | VdrConstantMount | vdr-math Q335 constants | Transcendental values (pi, e, zeta) |
 
 ```python
+from prologify import MountRegistry, JsonDirMount
+
 registry = MountRegistry()
 registry.register(JsonDirMount("pctrm", "data/pctrm"))
 registry.register(JsonDirMount("sm", "data/sm"))
@@ -187,7 +240,7 @@ When either operand of an arithmetic or comparison builtin is a VDR term, both o
 | `vdr_cos(In, Depth, Out)` | 3 | Taylor series cosine |
 | `vdr_ln(In, Depth, Out)` | 3 | Arctanh series natural log |
 | `vdr_exp(In, Depth, Out)` | 3 | Taylor series exponential |
-| `vdr_within_tolerance(Pred, Meas, Tol)` | 3 | Filter: keep if |Pred - Meas| <= Tol |
+| `vdr_within_tolerance(Pred, Meas, Tol)` | 3 | Filter: keep if \|Pred - Meas\| <= Tol |
 
 ### Negation
 
@@ -250,6 +303,8 @@ Headed rules are assigned to layers for stratified evaluation. A rule that reads
 
 ## CLI
 
+The CLI works from a source checkout. Run from the `prologify/` directory:
+
 ```
 python prologify.py mount pctrm data/pctrm          # Mount directory
 python prologify.py mount-dir sm data/sm             # Same (explicit dir type)
@@ -267,6 +322,13 @@ python prologify.py run flow_config.json                               # Execute
 
 python prologify.py verify                            # Run PCTRM test batteries
 python prologify.py shell                             # Interactive REPL
+```
+
+When installed via pip, the `prologify` console command is also available:
+
+```
+prologify shell
+prologify query programs/examples/gauge_saturation.json
 ```
 
 ## Interactive Shell
@@ -330,6 +392,79 @@ Name:atom    Value:vdr                    Count:num
 ---------    ----------------------------  ---------
 sword        [100, 1, 0]  (100.0)         3
 shield       [50, 1, 0]  (50.0)           1
+```
+
+## Python API (Package Usage)
+
+After `pip install prologify`, all imports come from the `prologify` package:
+
+```python
+from prologify import (
+    Term, Fact, Rule, RuleSet, PathNotFound, Row, QueryResult, ResultSet,
+    TermType, GoalClass, BuiltinOp, ComparisonType,
+    JsonFileMount, JsonDirMount, ClassMount, MountRegistry,
+    search, search_full, ask, count, query, run_flow, run_flow_rule_set,
+    v, atom, num, vdr_term, goal,
+    load_rule_set, save_rule_set,
+)
+
+# Mount data
+registry = MountRegistry()
+registry.register(JsonDirMount("pctrm", "data/pctrm"))
+registry.register(JsonDirMount("sm", "data/sm"))
+
+# Query: all particles with charge 2/3
+result = search_full(registry, [
+    Fact("sm.particles.X.charge", [vdr_term(2, 3, 0)]),
+    Fact("sm.particles.X.mass", [v("Mass")]),
+])
+for row in result.rows:
+    x_col = result.col("X")
+    mass_col = result.col("Mass")
+    print(row.cols[x_col].atom_str, row.cols[mass_col].to_text())
+
+# Ask: does a channel with gauge index 3 exist?
+exists = ask(registry, [
+    Fact("pctrm.channels.X.gauge_index", [num(3)]),
+])
+
+# Count: how many predictions are confirmed?
+n = count(registry, [
+    Fact("pctrm.predictions.X.status", [atom("confirmed")]),
+])
+
+# Query with sort
+sorted_result = query(registry, [
+    Fact("pctrm.predictions.X.name", [v("Name")]),
+    Fact("pctrm.predictions.X.id", [v("Id")]),
+], sort_column="Id", ascending=True)
+```
+
+## VDR Integration
+
+All arithmetic operates in exact rational arithmetic by default. Number terms auto-promote to VDR when mixed with VDR terms.
+
+```python
+from prologify import Fact, MountRegistry, search_full, v, vdr_term
+
+# VDR(1,3) + VDR(1,6) = VDR(1,2) exactly
+result = search_full(registry, [
+    Fact("set", [v("A"), vdr_term(1, 3, 0)]),
+    Fact("set", [v("B"), vdr_term(1, 6, 0)]),
+    Fact("add", [v("A"), v("B"), v("Sum")]),
+])
+# Sum is VDR(1, 2) — exact, no float noise
+```
+
+Transcendental constants are available through the `vdr_constants` mount:
+
+```python
+from prologify.mount.vdr_constants_mount import VdrConstantMount
+
+registry.register(VdrConstantMount())
+
+pi = registry.resolve("vdr_constants.pi")       # Q335 precision
+zeta3 = registry.resolve("vdr_constants.zeta3") # Apery's constant
 ```
 
 ## Included Data
@@ -407,82 +542,13 @@ Lists all falsification criteria with severity "immediate".
 python prologify.py query programs/examples/immediate_falsifiers.json
 ```
 
-## Python API
-
-```python
-from core.types import Fact
-from engine.silog_helpers import v, atom, num, vdr_term
-from engine.silog_query import search_full, ask, count, query
-from mount.json_dir_mount import JsonDirMount
-from mount.mount_registry import MountRegistry
-
-# Mount data
-registry = MountRegistry()
-registry.register(JsonDirMount("pctrm", "data/pctrm"))
-registry.register(JsonDirMount("sm", "data/sm"))
-
-# Query: all particles with charge 2/3
-result = search_full(registry, [
-    Fact("sm.particles.X.charge", [vdr_term(2, 3, 0)]),
-    Fact("sm.particles.X.mass", [v("Mass")]),
-])
-for row in result.rows:
-    x_col = result.col("X")
-    mass_col = result.col("Mass")
-    print(row.cols[x_col].atom_str, row.cols[mass_col].to_text())
-
-# Ask: does a channel with gauge index 3 exist?
-exists = ask(registry, [
-    Fact("pctrm.channels.X.gauge_index", [num(3)]),
-])
-
-# Count: how many predictions are confirmed?
-n = count(registry, [
-    Fact("pctrm.predictions.X.status", [atom("confirmed")]),
-])
-
-# Query with sort
-sorted_result = query(registry, [
-    Fact("pctrm.predictions.X.name", [v("Name")]),
-    Fact("pctrm.predictions.X.id", [v("Id")]),
-], sort_column="Id", ascending=True)
-```
-
-## VDR Integration
-
-When `vdr-math` is installed, all arithmetic operates in exact rational arithmetic by default. Number terms auto-promote to VDR when mixed with VDR terms.
-
-```python
-from engine.silog_helpers import vdr_term, v
-from core.types import Fact
-from engine.silog_query import search_full
-
-# VDR(1,3) + VDR(1,6) = VDR(1,2) exactly
-result = search_full(registry, [
-    Fact("set", [v("A"), vdr_term(1, 3, 0)]),
-    Fact("set", [v("B"), vdr_term(1, 6, 0)]),
-    Fact("add", [v("A"), v("B"), v("Sum")]),
-])
-# Sum is VDR(1, 2) — exact, no float noise
-```
-
-Transcendental constants are available through the `vdr_constants` mount:
-
-```python
-from mount.vdr_constants_mount import VdrConstantMount
-registry.register(VdrConstantMount())
-
-pi = registry.resolve("vdr_constants.pi")       # Q335 precision
-zeta3 = registry.resolve("vdr_constants.zeta3") # Apery's constant
-```
-
 ## Tests
 
-```
-python tests/run_all.py
-```
+From the repo root:
 
-Runs all 6 test suites in sequence. Tests that require `vdr-math` are skipped when the package is not installed. Tests that require the data directory are skipped when it is not present.
+```
+python prologify/tests/run_all.py
+```
 
 | Suite | Coverage |
 |-------|----------|
@@ -492,6 +558,16 @@ Runs all 6 test suites in sequence. Tests that require `vdr-math` are skipped wh
 | Turn 4 | Saturation (transitive closure), query API, flow pipeline, sort, format |
 | Turn 5 | PCTRM mount queries, SM mount queries, VDR constant mount |
 | Turn 6 | CLI display, shell parser, config, integration (end-to-end programs) |
+
+## PCTRM Constraint Gymnasium
+
+A comprehensive test harness that exercises the full system against PCTRM physics data:
+
+```
+python prologify/programs/examples/pctrm_gym.py
+```
+
+Runs 71 tests across 8 sections: data mount verification, direct queries, program file execution, gauge structure constraints, cosmological parameter constraints, anomaly cancellation, enumeration patterns, and test battery verification. 100% pass rate.
 
 ## Design Principles
 
