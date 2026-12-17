@@ -81,8 +81,8 @@ The result is Prolog's full power — unification, backtracking, constraint prop
 
 ```
 prologify/
-  prologify.py              CLI entry point and interactive shell
-  cli.py                    Console script entry point (pip install)
+  prologify.py              CLI entry point and interactive shell (legacy JSON mode)
+  cli.py                    Console script entry point (pip install, PLF mode)
   display.py                Query result formatting
   __init__.py               Package exports
   core/
@@ -94,6 +94,7 @@ prologify/
     json_dir_mount.py       JsonDirMount — directory of JSON files as one mount
     class_mount.py          ClassMount — callable-backed data source
     mount_registry.py       MountRegistry — routes dotted paths to mounts
+    mount_proxy.py          MountProxy — dotted Python object access to mounted data
     vdr_constants_mount.py  VdrConstantMount — Q335 transcendental constants
   engine/
     path_resolve.py         Path splitting, variable detection, mount routing
@@ -104,9 +105,40 @@ prologify/
     silog_flow.py           Typed execution pipeline (FlowItemResult, execute_flow)
     silog_helpers.py        Term builders, substitution, sort, format, extraction
     vdr_builtins.py         VDR arithmetic and comparison dispatch
+  plf/
+    tokens.py               Token type constants and Token class
+    tokenizer.py            Tokenize PLF text into token stream
+    parser.py               Parse token stream into Term/Fact/Rule/RuleSet
+    operators.py            Operator-to-builtin translation table with precedence
+    math_desugar.py         Desugar extended operators (|X|, N!, ||V||, sum, prod, ranges)
+    repl.py                 PLF REPL with session state, history, readline
+    runner.py               Load and execute .plf files
+    importer.py             Python function import and builtin registration
+    engine_ext.py           Engine extension for registered function dispatch
+    aliases.py              Greek letter alias loading and bidirectional substitution
+    units.py                Unit annotation parsing and display metadata
+    explain.py              Explain command: query analysis and formatted output
+    help_system.py          Help command dispatch, lazy loading, search, formatting
+    stdlib/
+      vdr_math.py           VDR function registrations (sqrt, sin, det, etc.)
+    help_data/
+      index.py              Top-level category listing
+      math_transcendental.py  sqrt, sin, cos, ln, exp, arctan, pi, zeta
+      math_number_theory.py   harmonic, totient, gcd, lcm, factorial
+      math_combinatorics.py   binom, catalan
+      math_linalg.py          det, inv, solve, rank, dot, trace, rref
+      vdr_core.py             VDR construction, normalize, rebase, decompose, tolerance
+      syntax.py               PLF syntax entries
+      operators.py            Operator entries
+      mounts.py               Mount type entries
+      builtins.py             Core builtin entries (eq, add, set, count, etc.)
+      aliases.py              Greek letter alias data
+  server/
+    server.py               HTTP server with JSON API endpoints
+    ui.py                   Embedded HTML/CSS/JS for web UI
   programs/
     program_loader.py       JSON program load/save (Term, Fact, Rule serialisation)
-    examples/               Example query programs as JSON files
+    examples/               Example query programs as JSON files and PCTRM gym
   data/
     pctrm/                  PCTRM physics data (constants, gauge, channels, cosmology, tests)
     sm/                     Standard Model data (particles, couplings, CKM, PMNS, color factors)
@@ -117,7 +149,15 @@ prologify/
     test_turn4.py           Saturation, query API, flow pipeline, helpers
     test_turn5.py           Data mounts, PCTRM queries, SM queries
     test_turn6.py           CLI, display, shell parser, integration
+    test_plf_tokenizer.py   PLF tokenizer tests
+    test_plf_parser.py      PLF parser tests
+    test_plf_integration.py PLF end-to-end integration tests
     run_all.py              Full test suite runner
+docs/
+  plf.md                    PLF syntax reference
+  repl.md                   REPL reference
+  how_to.md                 Practical usage examples
+  prolog_lessons.md         Design lessons for implementing Prolog in any language
 ```
 
 ## Core Concepts
