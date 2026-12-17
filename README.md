@@ -29,8 +29,8 @@ prologify
 ```
 
 ```
-?- :mount sm "data/sm"
-Mounted 'sm' -> data/sm (directory)
+?- :mount sm "prologify/data/sm"
+Mounted 'sm' -> prologify/data/sm (directory)
 
 ?- sm.particles.X.name(Name), sm.particles.X.charge(Q), Q > (1, 3).
 
@@ -52,7 +52,7 @@ from prologify import (
 )
 
 registry = MountRegistry()
-registry.register(JsonDirMount("sm", "data/sm"))
+registry.register(JsonDirMount("sm", "prologify/data/sm"))
 
 result = search_full(registry, [
     Fact("sm.particles.X.charge", [vdr_term(2, 3, 0)]),
@@ -67,7 +67,7 @@ for row in result.rows:
 ```python
 from prologify import mount_as_object
 
-sm = mount_as_object("data/sm")
+sm = mount_as_object("prologify/data/sm")
 print(sm.particles.electron.mass)        # VDR value
 print(sm.particles.electron.charge)      # VDR value
 print(sm.particles._children()[:5])      # list of particle names
@@ -79,8 +79,8 @@ PLF is a text syntax for writing queries, rules, and directives. It is not a pro
 
 ```
 % Mount data
-:mount sm "data/sm"
-:mount pctrm "data/pctrm"
+:mount sm "prologify/data/sm"
+:mount pctrm "prologify/data/pctrm"
 
 % Query with comparison
 ?- sm.particles.X.charge(Q), Q > (1, 3), sm.particles.X.name(Name).
@@ -356,8 +356,8 @@ prologify run example.plf
 
 ```
 % example.plf
-:mount sm "data/sm"
-:mount pctrm "data/pctrm"
+:mount sm "prologify/data/sm"
+:mount pctrm "prologify/data/pctrm"
 
 % Verify gauge saturation
 ?- pctrm.gauge.index.U1(N1), pctrm.gauge.index.SU2(N2), pctrm.gauge.index.SU3(N3),
