@@ -32,7 +32,7 @@ def test_parse_multi_goal_query():
 
 
 def test_parse_headed_rule():
-    r = parse_text("heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).")
+    r = parse_text("heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).")
     assert len(r.errors) == 0, r.errors
     assert len(r.rules) == 1
     rule = r.rules[0]

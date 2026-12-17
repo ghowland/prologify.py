@@ -32,7 +32,7 @@ prologify
 ?- :mount sm "prologify/data/sm"
 Mounted 'sm' -> prologify/data/sm (directory)
 
-?- sm.particles.X.name(Name), sm.particles.X.charge(Q), Q > (1, 3).
+?- sm.particles.Name.charge(Q), Q > (1, 3).
 
 Name:atom  Q:vdr
 ---------  ----------
@@ -55,8 +55,7 @@ registry = MountRegistry()
 registry.register(JsonDirMount("sm", "prologify/data/sm"))
 
 result = search_full(registry, [
-    Fact("sm.particles.X.charge", [vdr_term(2, 3, 0)]),
-    Fact("sm.particles.X.name", [v("Name")]),
+    Fact("sm.particles.Name.charge", [vdr_term(2, 3, 0)]),
 ])
 for row in result.rows:
     print(row.cols[result.col("Name")].atom_str)
@@ -83,10 +82,10 @@ PLF is a text syntax for writing queries, rules, and directives. It is not a pro
 :mount pctrm "prologify/data/pctrm"
 
 % Query with comparison
-?- sm.particles.X.charge(Q), Q > (1, 3), sm.particles.X.name(Name).
+?- sm.particles.Name.charge(Q), Q > (1, 3).
 
 % Derive a relation
-heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).
+heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).
 
 % Query the derived relation
 ?- heavy(Name, Mass).
@@ -126,7 +125,7 @@ Full reference: [docs/repl.md](docs/repl.md)
 ```
 prologify                                  # PLF REPL (default)
 prologify run example.plf                  # Execute a PLF file
-prologify query "?- sm.particles.X.name(N)."  # One-shot PLF query
+prologify query "?- sm.particles.X.charge(Q)."  # One-shot PLF query
 prologify serve                            # Web server (default port 8080)
 prologify serve --port 9090                # Custom port
 prologify shell                            # Legacy JSON-style shell
@@ -252,9 +251,9 @@ A dotted predicate with variable segments enumerates all matching keys. Literal 
 
 | PLF | JSON predicate | Behaviour |
 |-----|---------------|-----------|
-| `store.items.X.name(Name)` | `"store.items.X.name"` | Enumerate items, bind name |
-| `store.items.0.name(Name)` | `"store.items.0.name"` | Resolve one item |
-| `store.items.X.value(50)` | with literal arg | Filter by value |
+| `store.items.X.price(P)` | `"store.items.X.price"` | Enumerate items, bind price |
+| `store.items.0.price(P)` | `"store.items.0.price"` | Resolve one item |
+| `store.items.X.price(50)` | with literal arg | Filter by value |
 
 ### Builtins
 

@@ -9,7 +9,7 @@ DATA = {
             "syntax": "?- goal1, goal2, goal3.",
             "description": "Execute a sequence of goals and display the result. Goals are comma-separated and period-terminated.",
             "examples": [
-                {"input": "?- sm.particles.X.name(Name), sm.particles.X.charge(Charge).", "output": "Table of all particles with name and charge"},
+                {"input": "?- sm.particles.Name.charge(Charge).", "output": "Table of all particles with name and charge"},
             ],
         },
         {
@@ -18,7 +18,7 @@ DATA = {
             "syntax": "head(Args) :- goal1, goal2.",
             "description": "Derive a named relation. The head names the relation and specifies projection columns. The body goals produce the rows.",
             "examples": [
-                {"input": "heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).", "output": "Derives relation 'heavy'"},
+                {"input": "heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).", "output": "Derives relation 'heavy'"},
             ],
         },
         {

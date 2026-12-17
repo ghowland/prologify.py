@@ -74,7 +74,7 @@ input.mount-input:focus { outline: none; border-color: #7fdbca; }
 
 <div class="panel">
 <div class="panel-title">Query (PLF syntax)</div>
-<textarea id="query" placeholder="?- sm.particles.X.name(Name), sm.particles.X.charge(Charge)."></textarea>
+<textarea id="query" placeholder="?- sm.particles.Name.charge(Charge)."></textarea>
 <div>
 <button onclick="runQuery()">Run</button>
 <button class="secondary" onclick="clearResult()">Clear</button>

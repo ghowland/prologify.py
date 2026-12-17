@@ -37,7 +37,7 @@ The REPL accumulates state across commands within a session:
 ### Queries
 
 ```
-?- sm.particles.X.name(Name), sm.particles.X.charge(Charge).
+?- sm.particles.Name.charge(Charge).
 ```
 
 Execute a sequence of comma-separated goals. Period-terminated. Results display as a formatted table.
@@ -45,7 +45,7 @@ Execute a sequence of comma-separated goals. Period-terminated. Results display 
 ### Headed Rules
 
 ```
-heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).
+heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).
 ```
 
 Define a rule that publishes to a named relation. The rule is registered immediately. Saturation runs before the next query executes. Multiple rules with the same head name contribute to the same relation.
@@ -123,13 +123,13 @@ Explain how the engine will execute a goal list. Shows goal types, mount paths, 
 Query results display as formatted tables with column headers showing the type tag:
 
 ```
-?- sm.particles.X.name(Name), sm.particles.X.charge(Charge)
+?- sm.particles.Name.charge(Charge).
 
 Name:atom    Charge:vdr
 ---------    ----------
-electron     (-1, 1)  (-1.0)
-u            (2, 3)  (0.6667)
-d            (-1, 3)  (-0.3333)
+electron     [-1, 1, 0]  (-1.0)
+u            [2, 3, 0]  (0.6667)
+d            [-1, 3, 0]  (-0.3333)
 ...
 17 rows
 ```
@@ -189,16 +189,17 @@ Mounted 'pctrm' -> data/pctrm (directory)
 ?- :inspect sm.particles.electron.mass
 (5109989461, 10000000000000)  (0.000510998946...)
 
-?- sm.particles.X.name(Name), sm.particles.X.charge(Q), Q > (1, 3).
+?- sm.particles.Name.charge(Q), Q > (1, 3).
 
 Name:atom  Q:vdr
----------  ----------
-u          (2, 3)  (0.6667)
-c          (2, 3)  (0.6667)
-t          (2, 3)  (0.6667)
-3 rows
+---------  -------------------------------
+W          [1, 1, 0]  (1.0)
+c          [2, 3, 0]  (0.6666666666666666)
+t          [2, 3, 0]  (0.6666666666666666)
+u          [2, 3, 0]  (0.6666666666666666)
+4 rows
 
-?- heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).
+?- heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).
 Rule: heavy(Name, Mass)
 
 ?- heavy(Name, Mass).
@@ -266,7 +267,7 @@ Or load it from within the REPL:
 Execute a single query from the command line:
 
 ```
-prologify query "?- sm.particles.X.name(Name)."
+prologify query "?- sm.particles.X.charge(Q)."
 ```
 
 ## Web Server

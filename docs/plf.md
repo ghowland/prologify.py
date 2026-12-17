@@ -13,7 +13,7 @@ PLF files use the `.plf` extension. A file is a sequence of directives, rules, a
 :mount pctrm "data/pctrm"
 
 % Derive a relation
-heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).
+heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).
 
 % Query it
 ?- heavy(Name, Mass).
@@ -23,7 +23,7 @@ heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass 
 
 ```
 % This is a comment. Everything from % to end of line is ignored.
-?- sm.particles.X.name(Name).  % Inline comment after a statement.
+?- sm.particles.X.charge(Q).  % Inline comment after a statement.
 ```
 
 The `%` character is a comment when it appears at the start of a line or after whitespace with no preceding expression. When `%` appears between two values in an expression context, it is the modulo operator.
