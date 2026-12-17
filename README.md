@@ -589,6 +589,75 @@ Prologify is a port of the Silog engine from a Zig game engine codebase. The ori
 
 Prologify replaces the type registry with JSON file mounts. The evaluation semantics are identical. The same programs that run in the Zig engine run in prologify with the data mounted as JSON.
 
+## PLF Syntax
+
+Prologify includes PLF (Prologify Language Format), a text syntax for writing queries, rules, and directives without constructing JSON by hand. PLF is not a programming language. It is a thin text layer over the JSON program model. The parser translates PLF text into the same data structures the engine executes.
+
+```
+% Query: particles with charge > 1/3
+?- sm.particles.X.charge(Q), Q > (1, 3), sm.particles.X.name(Name).
+
+% Derive a relation
+heavy(Name, Mass) :- sm.particles.X.name(Name), sm.particles.X.mass(Mass), Mass > (1, 1).
+
+% Assignment with expression
+?- A = (1, 3), B = (1, 6), Sum = A + B.
+```
+
+Decimals are converted to exact VDR at parse time (`3.14` becomes `VDR(157, 50)`). All PLF operators (`+`, `-`, `*`, `/`, `**`, `==`, `!=`, `<`, `>`, `<=`, `>=`, `~=`) desugar to named builtin calls.
+
+Full reference: [docs/plf.md](docs/plf.md)
+
+## REPL
+
+The interactive REPL executes PLF syntax with session state. Mounts, imports, and derived relations accumulate across commands.
+
+```
+prologify
+```
+
+```
+?- :mount sm "data/sm"
+Mounted 'sm' -> data/sm (directory)
+
+?- sm.particles.X.name(Name), sm.particles.X.charge(Q), Q > (1, 3).
+
+Name:atom  Q:vdr
+---------  ----------
+u          (2, 3)  (0.6667)
+c          (2, 3)  (0.6667)
+t          (2, 3)  (0.6667)
+3 rows
+
+?- :help sqrt
+?- explain 'sm.particles.X.charge(Q), Q > (1, 3)'
+```
+
+Features: data mount management, Python function import, headed rule definition with saturation, query history with readline, help system with search, explain system for query analysis, file load/save, and one-shot query execution from the command line.
+
+Full reference: [docs/repl.md](docs/repl.md)
+
+## Web Server
+
+Start a browser-based interface for prologify:
+
+```
+prologify serve
+prologify serve --port 9090
+```
+
+Provides a query editor with PLF syntax, result table display, mount management panel, and a path browser for exploring mounted data. No external JavaScript dependencies. All endpoints return JSON for programmatic access.
+
+## Documentation
+
+| Document | Contents |
+|----------|----------|
+| [README.md](README.md) | Overview, install, quick start, architecture, core concepts |
+| [docs/plf.md](docs/plf.md) | PLF syntax reference: values, goals, rules, operators, directives, variable resolution |
+| [docs/repl.md](docs/repl.md) | REPL reference: commands, session state, workflows, keyboard shortcuts |
+| [docs/how_to.md](docs/how_to.md) | Practical examples: queries, joins, filters, derivation, saturation, aggregation |
+| [docs/prolog_lessons.md](docs/prolog_lessons.md) | Design lessons: implementing Prolog reasoning in any language |
+
 ## License
 
 MIT
