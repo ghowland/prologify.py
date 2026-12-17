@@ -37,6 +37,22 @@ print("\n--- Turn 6: CLI, Display, Shell, Integration ---")
 from prologify.tests.test_turn6 import run_all as run_turn6
 run_turn6()
 
+print("\n--- PLF Tokenizer ---")
+from prologify.tests.test_plf_tokenizer import run_all as run_plf_tok
+run_plf_tok()
+
+print("\n--- PLF Parser ---")
+from prologify.tests.test_plf_parser import run_all as run_plf_parse
+run_plf_parse()
+
+print("\n--- PLF Integration ---")
+from prologify.tests.test_plf_integration import run_all as run_plf_int
+run_plf_int()
+
+print("\n--- Experiment System ---")
+from prologify.tests.test_experiments import run_all as run_experiments
+run_experiments()
+
 print("\n" + "=" * 60)
 print("ALL TEST SUITES COMPLETE")
 print("=" * 60)

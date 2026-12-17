@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "name": "example_test",
+    "ran_at": "2026-12-17T10:55:28Z",
+    "duration_ms": 0,
+    "input_hash": "5c29c029cb317ef8fce990ffb1852f556df2fadfa1432d16a7d58f162129217d"
+  },
+  "results": {
+    "delta": {
+      "value": {
+        "v": 2,
+        "d": 1,
+        "r": 0
+      },
+      "provenance": [
+        {
+          "key": "mass_a",
+          "source": "local",
+          "citation": "approximate"
+        },
+        {
+          "key": "mass_b",
+          "source": "local",
+          "citation": "approximate"
+        }
+      ],
+      "notes": null
+    },
+    "ratio": {
+      "value": {
+        "v": 470,
+        "d": 469,
+        "r": 0
+      },
+      "provenance": [
+        {
+          "key": "mass_a",
+          "source": "local",
+          "citation": "approximate"
+        },
+        {
+          "key": "mass_b",
+          "source": "local",
+          "citation": "approximate"
+        }
+      ],
+      "notes": "b/a mass ratio"
+    }
+  }
+}

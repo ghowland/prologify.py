@@ -61,6 +61,8 @@ class TT:
     DIR_QUIT = 70
     DIR_STDLIB = 71
     DIR_ALIAS = 72
+    DIR_OUTPUT = 73
+    DIR_EXPERIMENT = 74
 
     # Keywords
     KW_IN = 80
@@ -85,7 +87,7 @@ _NAMES = {
     60: "DIR_MOUNT", 61: "DIR_UNMOUNT", 62: "DIR_MOUNTS", 63: "DIR_IMPORT",
     64: "DIR_SET", 65: "DIR_INSPECT", 66: "DIR_LIST", 67: "DIR_LOAD",
     68: "DIR_SAVE", 69: "DIR_HELP", 70: "DIR_QUIT", 71: "DIR_STDLIB",
-    72: "DIR_ALIAS",
+    72: "DIR_ALIAS", 73: "DIR_OUTPUT", 74: "DIR_EXPERIMENT",
     80: "KW_IN", 81: "KW_NOT_IN", 82: "KW_IF", 83: "KW_ELSE", 84: "KW_AS",
 }
 

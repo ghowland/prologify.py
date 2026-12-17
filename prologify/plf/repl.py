@@ -93,10 +93,17 @@ def _handle_mount(state, args):
 
     # File or directory path
     path = str(second_val)
+    from prologify.mount.path_fallback import resolve_mount_path
+    resolved, tried = resolve_mount_path(path)
+    if resolved is not None:
+        path = resolved
     mount_type = _auto_detect_mount_type(path)
 
     if mount_type is None:
-        sys.stderr.write("Error: path not found: %s\n" % path)
+        sys.stderr.write("Mount error: could not find '%s'\n" % str(second_val))
+        if tried is not None:
+            for t in tried:
+                sys.stderr.write("  Tried: %s\n" % t)
         return
 
     if mount_type == "dir":
@@ -605,8 +612,367 @@ def _process_directive(state, dir_type, args):
         _handle_stdlib(state, args)
     elif dir_type == TT.DIR_ALIAS:
         _handle_alias(state, args)
+    elif dir_type == TT.DIR_OUTPUT:
+        _handle_output(state, args)
+    elif dir_type == TT.DIR_EXPERIMENT:
+        _handle_experiment(state, args)
     elif dir_type == TT.DIR_QUIT:
         raise SystemExit(0)
+
+
+def _handle_output(state, args):
+    """Process :output directive. Stores output for PLF experiments.
+    Format: :output key variable ["notes"]"""
+    if not hasattr(state, "_plf_outputs"):
+        sys.stderr.write("Output: :output is only valid inside a PLF experiment\n")
+        return
+    # Actual processing is done by _process_output_directives in runner.py
+    # This handler is a no-op during normal REPL use
+
+
+def _handle_experiment(state, args):
+    """Process :experiment directive.
+    Subcommands: mount, list, run, runall, program, load, loadall,
+    create, report, info, stale, deps."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment <subcommand> [args]\n")
+        sys.stderr.write("  Subcommands: mount, list, run, runall, create, load, report, stale, deps\n")
+        return
+
+    subcmd = str(args[0][1])
+
+    if subcmd == "mount":
+        _experiment_mount(state, args[1:])
+    elif subcmd == "list":
+        _experiment_list(state)
+    elif subcmd == "run":
+        _experiment_run(state, args[1:])
+    elif subcmd == "runall":
+        _experiment_runall(state)
+    elif subcmd == "create":
+        _experiment_create(state, args[1:])
+    elif subcmd == "load":
+        _experiment_load(state, args[1:])
+    elif subcmd == "loadall":
+        _experiment_loadall(state)
+    elif subcmd == "report":
+        _experiment_report(state, args[1:])
+    elif subcmd == "stale":
+        _experiment_stale(state)
+    elif subcmd == "deps":
+        _experiment_deps(state, args[1:])
+    elif subcmd == "program":
+        _experiment_program(state, args[1:])
+    else:
+        sys.stderr.write("Unknown experiment subcommand: %s\n" % subcmd)
+
+
+def _get_experiment_mount(state):
+    """Get the ExperimentMount from the registry, or None."""
+    from prologify.mount.experiment_mount import ExperimentMount
+    for name, mount in state.registry.mounts.items():
+        if isinstance(mount, ExperimentMount):
+            return mount
+    return None
+
+
+def _get_experiment_root_dirs(state):
+    """Get the root dirs from the ExperimentMount, or empty list."""
+    em = _get_experiment_mount(state)
+    if em is not None:
+        return em.root_dirs
+    return []
+
+
+def _experiment_mount(state, args):
+    """Mount an experiments directory."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment mount <path>\n")
+        return
+
+    path = str(args[0][1])
+    from prologify.mount.path_fallback import resolve_mount_path
+    resolved, tried = resolve_mount_path(path)
+    if resolved is not None:
+        path = resolved
+
+    if not os.path.isdir(path):
+        sys.stderr.write("Experiment mount error: not a directory: %s\n" % path)
+        if tried is not None:
+            for t in tried:
+                sys.stderr.write("  Tried: %s\n" % t)
+        return
+
+    # Check if an ExperimentMount already exists
+    em = _get_experiment_mount(state)
+    if em is not None:
+        if path not in em.root_dirs:
+            em.root_dirs.insert(0, path)
+        print("Experiment directory added: %s" % path)
+    else:
+        from prologify.mount.experiment_mount import ExperimentMount
+        em = ExperimentMount("experiment", [path])
+        em._parent_registry = state.registry
+        state.registry.register(em)
+        print("Experiments mounted: %s" % path)
+
+
+def _experiment_list(state):
+    """List all experiments with status."""
+    em = _get_experiment_mount(state)
+    if em is None:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    names = em._list_experiments()
+    if len(names) == 0:
+        print("No experiments found.")
+        return
+
+    max_name = max(len(n) for n in names)
+    for name in names:
+        status = em._experiment_status(name)
+        print("  %-*s  [%s]" % (max_name, name, status))
+
+
+def _experiment_run(state, args):
+    """Run one experiment."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment run <name>\n")
+        return
+
+    exp_name = str(args[0][1])
+    root_dirs = _get_experiment_root_dirs(state)
+    if len(root_dirs) == 0:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    em = _get_experiment_mount(state)
+    from prologify.experiment.runner import run_experiment, print_report
+    r = run_experiment(exp_name, root_dirs, em)
+    if r.success:
+        for line in r.report_lines:
+            print(line)
+    else:
+        sys.stderr.write("FAILED: %s\n" % r.error)
+
+
+def _experiment_runall(state):
+    """Run all experiments in dependency order."""
+    root_dirs = _get_experiment_root_dirs(state)
+    if len(root_dirs) == 0:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    em = _get_experiment_mount(state)
+    from prologify.experiment.runner import run_all
+    run_all(root_dirs, em)
+
+
+def _experiment_create(state, args):
+    """Create a new experiment from template."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment create <name>\n")
+        return
+
+    exp_name = str(args[0][1])
+    em = _get_experiment_mount(state)
+    if em is None:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    exp_dir = em.create_experiment(exp_name)
+    if exp_dir is not None:
+        print("Created experiment: %s" % exp_dir)
+
+
+def _experiment_load(state, args):
+    """Load an experiment module and register its functions."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment load <name>\n")
+        return
+
+    exp_name = str(args[0][1])
+    root_dirs = _get_experiment_root_dirs(state)
+    if len(root_dirs) == 0:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    from prologify.experiment.runner import load_experiment, register_experiment_functions
+    from prologify.plf.importer import FunctionRegistry
+
+    instance, err = load_experiment(exp_name, root_dirs)
+    if instance is None:
+        sys.stderr.write("Load failed: %s\n" % err)
+        return
+
+    if not hasattr(instance, "register"):
+        print("Loaded %s (no functions to register)" % exp_name)
+        return
+
+    # Build or reuse a FunctionRegistry
+    fn_reg = FunctionRegistry()
+    fn_reg.register_all(list(state.imports.values()))
+
+    count = register_experiment_functions(exp_name, instance, fn_reg)
+
+    # Merge registered functions back into state.imports
+    for plf_name, rf in fn_reg.functions.items():
+        if plf_name not in state.imports:
+            state.imports[plf_name] = {
+                "plf_name": plf_name,
+                "module": "",
+                "function": rf.function_name,
+                "callable": rf.callable_fn,
+                "args_in": rf.args_in,
+                "args_out": rf.args_out,
+                "method": rf.is_method,
+                "filter": rf.is_filter,
+                "category": rf.category,
+            }
+
+    print("Loaded %s (%d functions registered)" % (exp_name, count))
+
+
+def _experiment_loadall(state):
+    """Load all experiment modules and register functions."""
+    em = _get_experiment_mount(state)
+    if em is None:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    names = em._list_experiments()
+    total = 0
+    for name in names:
+        from prologify.experiment.runner import load_experiment, register_experiment_functions
+        from prologify.plf.importer import FunctionRegistry
+        instance, err = load_experiment(name, em.root_dirs)
+        if instance is None:
+            continue
+        if not hasattr(instance, "register"):
+            continue
+        fn_reg = FunctionRegistry()
+        fn_reg.register_all(list(state.imports.values()))
+        count = register_experiment_functions(name, instance, fn_reg)
+        for plf_name, rf in fn_reg.functions.items():
+            if plf_name not in state.imports:
+                state.imports[plf_name] = {
+                    "plf_name": plf_name,
+                    "module": "",
+                    "function": rf.function_name,
+                    "callable": rf.callable_fn,
+                    "args_in": rf.args_in,
+                    "args_out": rf.args_out,
+                    "method": rf.is_method,
+                    "filter": rf.is_filter,
+                    "category": rf.category,
+                }
+        total += count
+    print("Loaded all experiments (%d functions registered)" % total)
+
+
+def _experiment_report(state, args):
+    """Display report from saved output."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment report <name>\n")
+        return
+
+    exp_name = str(args[0][1])
+    root_dirs = _get_experiment_root_dirs(state)
+    from prologify.experiment.runner import _find_experiment_dir, print_auto_report
+    exp_dir = _find_experiment_dir(exp_name, root_dirs)
+    if exp_dir is None:
+        sys.stderr.write("Experiment '%s' not found\n" % exp_name)
+        return
+    print_auto_report(exp_name, exp_dir)
+
+
+def _experiment_stale(state):
+    """List experiments with stale outputs."""
+    em = _get_experiment_mount(state)
+    if em is None:
+        sys.stderr.write("No experiment directory mounted. Use :experiment mount <path>\n")
+        return
+
+    names = em._list_experiments()
+    found = False
+    for name in names:
+        status = em._experiment_status(name)
+        if status == "stale":
+            print("  %s  [stale]" % name)
+            found = True
+    if not found:
+        print("No stale experiments.")
+
+
+def _experiment_deps(state, args):
+    """Show dependency tree for one experiment."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment deps <name>\n")
+        return
+
+    exp_name = str(args[0][1])
+    em = _get_experiment_mount(state)
+    if em is None:
+        sys.stderr.write("No experiment directory mounted.\n")
+        return
+
+    input_data = em._load_input(exp_name)
+    if input_data is None:
+        sys.stderr.write("Experiment '%s' not found\n" % exp_name)
+        return
+
+    meta = input_data.get("metadata", {})
+    dep_list = list(meta.get("dependencies", []))
+
+    # Also infer from imports
+    import_section = input_data.get("import", {})
+    for spec in import_section.values():
+        if "experiment" in spec:
+            dep = spec["experiment"]
+            if dep not in dep_list:
+                dep_list.append(dep)
+
+    if len(dep_list) == 0:
+        print("  %s: no dependencies" % exp_name)
+    else:
+        print("  %s depends on:" % exp_name)
+        for dep in dep_list:
+            status = em._experiment_status(dep)
+            print("    %s  [%s]" % (dep, status))
+
+
+def _experiment_program(state, args):
+    """Run a program file (ordered list of experiments)."""
+    if len(args) < 1:
+        sys.stderr.write("Usage: :experiment program <name>\n")
+        return
+
+    prog_name = str(args[0][1])
+    root_dirs = _get_experiment_root_dirs(state)
+    if len(root_dirs) == 0:
+        sys.stderr.write("No experiment directory mounted.\n")
+        return
+
+    # Look for program file in experiments/programs/
+    prog_path = None
+    for root in root_dirs:
+        candidate = os.path.join(root, "programs", prog_name + ".json")
+        if os.path.isfile(candidate):
+            prog_path = candidate
+            break
+        candidate = os.path.join(root, "programs", prog_name)
+        if os.path.isfile(candidate):
+            prog_path = candidate
+            break
+
+    if prog_path is None:
+        sys.stderr.write("Program '%s' not found\n" % prog_name)
+        return
+
+    em = _get_experiment_mount(state)
+    from prologify.experiment.runner import run_program
+    run_program(prog_path, root_dirs, em)
 
 
 def _handle_stdlib(state, args):

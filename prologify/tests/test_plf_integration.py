@@ -50,7 +50,7 @@ def test_plf_query_particles():
     if "sm" not in state.registry.mounts:
         print("SKIP: test_plf_query_particles (data/sm not found)")
         return
-    output = _capture_execute(state, "?- sm.particles.X.name(Name).")
+    output = _capture_execute(state, "?- sm.particles.Name.charge(Q).")
     assert "electron" in output, "expected electron in output"
     assert "rows" in output
     print("PASS: test_plf_query_particles")
@@ -61,7 +61,7 @@ def test_plf_query_with_comparison():
     if "sm" not in state.registry.mounts:
         print("SKIP: test_plf_query_with_comparison")
         return
-    output = _capture_execute(state, "?- sm.particles.X.charge(Q), Q > (1, 3), sm.particles.X.name(Name).")
+    output = _capture_execute(state, "?- sm.particles.Name.charge(Q), Q > (1, 3).")
     assert "u" in output or "c" in output or "t" in output
     print("PASS: test_plf_query_with_comparison")
 

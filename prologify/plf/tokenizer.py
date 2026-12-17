@@ -22,6 +22,8 @@ _DIRECTIVE_MAP = {
     "exit": TT.DIR_QUIT,
     "stdlib": TT.DIR_STDLIB,
     "alias": TT.DIR_ALIAS,
+    "output": TT.DIR_OUTPUT,
+    "experiment": TT.DIR_EXPERIMENT,
 }
 
 # Keyword map

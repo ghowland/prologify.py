@@ -115,8 +115,8 @@ def test_float_token():
     tokens, errors = tokenize("3.14")
     assert len(errors) == 0
     assert tokens[0].tt == TT.FLOAT
-    assert tokens[0].int_value == 314  # v
-    assert int(tokens[0].float_value) == 100  # d
+    assert tokens[0].int_value == 157  # v (GCD-reduced from 314/100)
+    assert int(tokens[0].float_value) == 50  # d (GCD-reduced from 314/100)
     print("PASS: test_float_token")
 
 

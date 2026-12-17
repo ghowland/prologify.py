@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "name": "example_test",
+    "description": "Simple test experiment",
+    "author": "user",
+    "date": "2026-12-17",
+    "dependencies": []
+  },
+  "data": {
+    "mass_a": {
+      "value": {"v": 938, "d": 1, "r": 0},
+      "unit": "MeV",
+      "source": "approximate"
+    },
+    "mass_b": {
+      "value": {"v": 940, "d": 1, "r": 0},
+      "unit": "MeV",
+      "source": "approximate"
+    }
+  },
+  "import": {}
+}

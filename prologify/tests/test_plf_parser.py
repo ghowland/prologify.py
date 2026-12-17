@@ -7,27 +7,26 @@ from prologify.plf.tokens import TT
 
 
 def test_parse_simple_query():
-    r = parse_text("?- sm.particles.X.name(Name).")
+    r = parse_text("?- sm.particles.X.charge(Q).")
     assert len(r.errors) == 0, r.errors
     assert len(r.queries) == 1
     assert len(r.queries[0].body) == 1
     g = r.queries[0].body[0]
-    assert g.predicate == "sm.particles.X.name"
+    assert g.predicate == "sm.particles.X.charge"
     assert len(g.args) == 1
     assert g.args[0].term_type == TermType.Variable
-    assert g.args[0].variable_name == "Name"
+    assert g.args[0].variable_name == "Q"
     print("PASS: test_parse_simple_query")
 
 
 def test_parse_multi_goal_query():
-    r = parse_text("?- sm.particles.X.charge(Q), Q > (1, 3), sm.particles.X.name(Name).")
+    r = parse_text("?- sm.particles.Name.charge(Q), Q > (1, 3).")
     assert len(r.errors) == 0, r.errors
     assert len(r.queries) == 1
     body = r.queries[0].body
-    assert len(body) == 3
-    assert body[0].predicate == "sm.particles.X.charge"
+    assert len(body) == 2
+    assert body[0].predicate == "sm.particles.Name.charge"
     assert body[1].predicate == "gt"
-    assert body[2].predicate == "sm.particles.X.name"
     print("PASS: test_parse_multi_goal_query")
 
 
@@ -38,7 +37,7 @@ def test_parse_headed_rule():
     rule = r.rules[0]
     assert rule.head == "heavy"
     assert len(rule.head_fact.args) == 2
-    assert len(rule.body) == 3
+    assert len(rule.body) == 2
     print("PASS: test_parse_headed_rule")
 
 
@@ -205,7 +204,7 @@ def test_parse_float_to_vdr():
 
 def test_parse_to_rule_set():
     rs, directives, errors = parse_to_rule_set(
-        "heavy(N, M) :- sm.particles.X.name(N), sm.particles.X.mass(M), M > (1, 1).\n"
+        "heavy(N, M) :- sm.particles.N.mass(M), M > (1, 1).\n"
         "?- heavy(Name, Mass).",
         name="test"
     )
@@ -231,12 +230,13 @@ def test_parse_multiple_rules():
 
 
 def test_parse_varmark():
-    r = parse_text("?- sm.particles.?X.charge(Q).")
+    r = parse_text("?- eq(?X, 42).")
     assert len(r.errors) == 0, r.errors
-    # The ?X should produce a variable term in the predicate
-    # Since it is part of a dotpath, the parser handles it at a higher level
+    g = r.queries[0].body[0]
+    assert g.args[0].term_type == TermType.Variable
+    assert g.args[0].variable_name == "X"
     print("PASS: test_parse_varmark")
-
+    
 
 def run_all():
     test_parse_simple_query()

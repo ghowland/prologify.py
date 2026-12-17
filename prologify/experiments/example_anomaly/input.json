@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "name": "example_anomaly",
+    "description": "Verify SM anomaly cancellation: Qe + 3*Qu + 3*Qd = 0",
+    "author": "prologify",
+    "date": "2026-12-17",
+    "dependencies": []
+  },
+  "data": {
+    "charge_electron": {
+      "value": {"v": -1, "d": 1, "r": 0},
+      "unit": "e",
+      "source": "exact",
+      "digits": null,
+      "notes": "Electron charge in units of elementary charge. Exact by definition."
+    },
+    "charge_up": {
+      "value": {"v": 2, "d": 3, "r": 0},
+      "unit": "e",
+      "source": "exact",
+      "digits": null,
+      "notes": "Up quark charge. Exact rational 2/3."
+    },
+    "charge_down": {
+      "value": {"v": -1, "d": 3, "r": 0},
+      "unit": "e",
+      "source": "exact",
+      "digits": null,
+      "notes": "Down quark charge. Exact rational -1/3."
+    },
+    "color_multiplicity": {
+      "value": 3,
+      "unit": "dimensionless",
+      "source": "exact",
+      "digits": null,
+      "notes": "Number of QCD color states for quarks."
+    }
+  },
+  "import": {}
+}

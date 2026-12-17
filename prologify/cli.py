@@ -48,7 +48,12 @@ def main():
             from prologify.plf.runner import run_plf_string
             run_plf_string(query_text, label="cli")
             return
-        
+
+    # Experiment subcommands
+    if command == "experiment" and len(args) >= 2:
+        _cli_experiment(args[1:])
+        return
+
     # Web server
     if command == "serve":
         port = 8080
@@ -68,6 +73,126 @@ def main():
     # Fall through to legacy CLI
     from prologify.prologify import main as _main
     _main()
+
+
+def _cli_experiment(args):
+    """Handle 'prologify experiment <subcommand>' from CLI."""
+    subcmd = args[0]
+
+    if subcmd == "run" and len(args) >= 2:
+        exp_name = args[1]
+        root_dirs = _experiment_root_dirs(args)
+        from prologify.experiment.runner import run_experiment
+        r = run_experiment(exp_name, root_dirs)
+        if r.success:
+            for line in r.report_lines:
+                print(line)
+        else:
+            import sys
+            sys.stderr.write("FAILED: %s\n" % r.error)
+            sys.exit(1)
+        return
+
+    if subcmd == "runall":
+        root_dirs = _experiment_root_dirs(args)
+        from prologify.experiment.runner import run_all
+        results = run_all(root_dirs)
+        failed = [r for r in results if not r.success]
+        if len(failed) > 0:
+            import sys
+            sys.exit(1)
+        return
+
+    if subcmd == "program" and len(args) >= 2:
+        prog_name = args[1]
+        root_dirs = _experiment_root_dirs(args)
+        import os
+        prog_path = None
+        for root in root_dirs:
+            candidate = os.path.join(root, "programs", prog_name + ".json")
+            if os.path.isfile(candidate):
+                prog_path = candidate
+                break
+            candidate = os.path.join(root, "programs", prog_name)
+            if os.path.isfile(candidate):
+                prog_path = candidate
+                break
+        if prog_path is None:
+            import sys
+            sys.stderr.write("Program '%s' not found\n" % prog_name)
+            sys.exit(1)
+            return
+        from prologify.experiment.runner import run_program
+        run_program(prog_path, root_dirs)
+        return
+
+    if subcmd == "create" and len(args) >= 2:
+        exp_name = args[1]
+        root_dirs = _experiment_root_dirs(args)
+        from prologify.mount.experiment_mount import ExperimentMount
+        em = ExperimentMount("experiment", root_dirs)
+        exp_dir = em.create_experiment(exp_name)
+        if exp_dir is not None:
+            print("Created experiment: %s" % exp_dir)
+        else:
+            import sys
+            sys.exit(1)
+        return
+
+    if subcmd == "list":
+        root_dirs = _experiment_root_dirs(args)
+        from prologify.mount.experiment_mount import ExperimentMount
+        em = ExperimentMount("experiment", root_dirs)
+        names = em._list_experiments()
+        if len(names) == 0:
+            print("No experiments found.")
+            return
+        max_name = max(len(n) for n in names)
+        for name in names:
+            status = em._experiment_status(name)
+            print("  %-*s  [%s]" % (max_name, name, status))
+        return
+
+    if subcmd == "report" and len(args) >= 2:
+        exp_name = args[1]
+        root_dirs = _experiment_root_dirs(args)
+        from prologify.experiment.runner import _find_experiment_dir, print_auto_report
+        exp_dir = _find_experiment_dir(exp_name, root_dirs)
+        if exp_dir is None:
+            import sys
+            sys.stderr.write("Experiment '%s' not found\n" % exp_name)
+            sys.exit(1)
+            return
+        print_auto_report(exp_name, exp_dir)
+        return
+
+    import sys
+    sys.stderr.write("Usage: prologify experiment <subcommand> [args]\n")
+    sys.stderr.write("  Subcommands: run, runall, program, create, list, report\n")
+    sys.stderr.write("  Options: --dir <experiments_path> (default: experiments)\n")
+    sys.exit(1)
+
+
+def _experiment_root_dirs(args):
+    """Extract --dir option from args, default to ['experiments']."""
+    import os
+    dirs = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--dir" and i + 1 < len(args):
+            dirs.append(args[i + 1])
+            i += 2
+        else:
+            i += 1
+    if len(dirs) == 0:
+        # Default: try experiments/ in CWD, then in package
+        from prologify.mount.path_fallback import resolve_mount_path
+        resolved, tried = resolve_mount_path("experiments")
+        if resolved is not None:
+            dirs.append(resolved)
+        else:
+            dirs.append("experiments")
+    return dirs
 
 
 if __name__ == "__main__":

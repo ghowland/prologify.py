@@ -14,9 +14,14 @@ class JsonDirMount(DataMount):
 
     def __init__(self, mount_name="", dir_path=""):
         DataMount.__init__(self, mount_name)
-        self.dir_path = dir_path
+        from prologify.mount.path_fallback import resolve_mount_path
+        resolved, tried = resolve_mount_path(dir_path)
+        if resolved is not None:
+            self.dir_path = resolved
+        else:
+            self.dir_path = dir_path
         self._cache = {}
-
+        
     def _load_file(self, file_key):
         """Load a JSON file by key (filename without extension).
         Returns the parsed data or None."""
