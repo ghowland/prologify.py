@@ -1,0 +1,108 @@
+% example.plf — prologify demonstration gym
+% Run: prologify run example.plf
+
+% ============================================================
+% 1. Mount data sources
+% ============================================================
+
+:mount sm "prologify/data/sm"
+:mount pctrm "prologify/data/pctrm"
+
+% ============================================================
+% 2. Simple queries — enumerate and filter
+% ============================================================
+
+% List all particles and their charges
+?- sm.particles.Name.charge(Q).
+
+% Particles with charge greater than 1/3
+?- sm.particles.Name.charge(Q), Q > (1, 3).
+
+% Particles with charge equal to -1/3
+?- sm.particles.Name.charge(Q), Q == (-1, 3).
+
+% ============================================================
+% 3. Multi-field queries — join fields from same record
+% ============================================================
+
+% Charge and mass for each particle
+?- sm.particles.Name.charge(Q), sm.particles.Name.mass(M).
+
+% Particles with mass greater than 1 GeV and positive charge
+?- sm.particles.Name.mass(M), M > (1, 1), sm.particles.Name.charge(Q), Q > (0, 1).
+
+% ============================================================
+% 4. Exact VDR arithmetic
+% ============================================================
+
+% Exact fractions: 1/3 + 1/6 = 1/2
+?- A = (1, 3), B = (1, 6), Sum = A + B.
+
+% Chain of operations: (1/3) * 6 - 1 = 1
+?- X = (1, 3), Y = X * 6, Z = Y - 1.
+
+% Decimal-to-VDR: 3.14 becomes VDR(157, 50)
+?- Pi_approx = 3.14, Half = Pi_approx / 2.
+
+% ============================================================
+% 5. Transcendental functions
+% ============================================================
+
+% Square root of 2
+?- R = sqrt((2, 1), 10).
+
+% Pi via Machin formula (10 terms for speed)
+?- P = pi(10).
+
+% ============================================================
+% 6. Constraint verification
+% ============================================================
+
+% Gauge index sum: N(U1) + N(SU2) + N(SU3) = 6
+?- pctrm.gauge.index.U1(N1), pctrm.gauge.index.SU2(N2), pctrm.gauge.index.SU3(N3),
+   S12 = N1 + N2, Total = S12 + N3, Total == (6, 1).
+
+% Anomaly cancellation: Qe + 3*Qu + 3*Qd = 0
+?- sm.particles.electron.charge(Qe),
+   sm.particles.u.charge(Qu), sm.particles.u.color_multiplicity(Ncu),
+   sm.particles.d.charge(Qd), sm.particles.d.color_multiplicity(Ncd),
+   QuNc = Qu * Ncu, QdNc = Qd * Ncd,
+   S1 = Qe + QuNc, Total = S1 + QdNc, Total == (0, 1).
+
+% ============================================================
+% 7. Tolerance checking
+% ============================================================
+
+% Check that two values are within tolerance
+?- Pred = (100, 1000), Meas = (99, 1000), Pred ~= Meas @ (1, 100).
+
+% ============================================================
+% 8. Derived relations (Datalog rules)
+% ============================================================
+
+% Derive "heavy" relation: particles with mass > 1 GeV
+heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).
+
+% Query the derived relation
+?- heavy(Name, Mass).
+
+% Derive "charged_fermion" relation (spin-1/2 particles with nonzero charge)
+charged_fermion(Name, Q) :- sm.particles.Name.charge(Q), sm.particles.Name.spin(S), S == (1, 2), Q != (0, 1).
+
+% Query it
+?- charged_fermion(Name, Q).
+
+% ============================================================
+% 9. PCTRM gauge structure
+% ============================================================
+
+% List all gauge costs
+?- pctrm.gauge.cost.U1(C1), pctrm.gauge.cost.SU2(C2), pctrm.gauge.cost.SU3(C3).
+
+% ============================================================
+% 10. Comparison pairs — self-join
+% ============================================================
+
+% Find particle pairs where A is heavier than B (from derived relation)
+?- heavy(A, MassA), heavy(B, MassB), MassA > MassB.
+

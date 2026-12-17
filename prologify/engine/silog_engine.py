@@ -64,6 +64,8 @@ class EvalState:
         self.relations = []
         self.restricted = False
         self.templates = []
+        self.fn_registry = None
+        self.fn_registry = None
 
 
 # --- Helpers ---
@@ -1146,6 +1148,15 @@ def eval_statement(state, start_rows=None):
         elif goal.goal_class == GoalClass.BuiltinFunction:
             current = pass_builtin(state, goal, current)
         elif goal.goal_class == GoalClass.Relation:
+            if state.fn_registry is not None:
+                from prologify.plf.importer import FunctionRegistry
+                rf = state.fn_registry.lookup(goal.relation_name)
+                if rf is not None:
+                    from prologify.plf.engine_ext import pass_registered
+                    current = pass_registered(state, goal, current, state.fn_registry)
+                    if len(current) == 0:
+                        break
+                    continue
             current = pass_relation(state, goal, current)
         elif goal.goal_class == GoalClass.Negation:
             current = pass_negation(state, goal, current)

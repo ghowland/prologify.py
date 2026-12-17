@@ -545,27 +545,35 @@ def _execute_source(state, source, label="input"):
 
 def _execute_query(state, query_rule):
     """Execute one query rule and display results."""
-    # Build a RuleSet with just this query
-    # Include headed rules so the flow can reference derived relations
-    rs = RuleSet("repl_query")
-    rs.rules = [query_rule]
-
-    flow_result = run_flow_rule_set(state.registry, rs)
-
-    if len(flow_result.results) == 0:
-        print("No results.")
-        return
-
-    # Merge results
     from prologify.core.types import QueryResult
-    sealed = flow_result.results[0]
-    qr = QueryResult()
-    qr.columns = list(sealed.columns)
-    qr.rows = list(sealed.rows)
+    from prologify.engine.silog_analysis import ColumnMap, analyze_statement
+    from prologify.engine.silog_engine import EvalState, eval_statement, copy_row
 
-    for i in range(1, len(flow_result.results)):
-        for row in flow_result.results[i].rows:
-            qr.rows.append(row)
+    # Analyze and evaluate the query with access to saturated relations
+    columns = ColumnMap()
+    templates = []
+    rule = query_rule
+    stmt = analyze_statement(columns, rule, "repl_query", state.registry, 0, templates)
+
+    es = EvalState()
+    es.columns = columns
+    es.statement = stmt
+    es.registry = state.registry
+    es.relations = state.relations
+    es.templates = templates
+
+    # Wire up registered functions if any
+    if len(state.imports) > 0:
+        from prologify.plf.importer import FunctionRegistry
+        fn_reg = FunctionRegistry()
+        fn_reg.register_all(list(state.imports.values()))
+        es.fn_registry = fn_reg
+
+    rows = eval_statement(es)
+
+    qr = QueryResult()
+    qr.columns = list(columns.names)
+    qr.rows = rows
 
     state.last_result = qr
     print(format_query_result(qr))

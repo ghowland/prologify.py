@@ -72,6 +72,36 @@ print(sm.particles.electron.charge)      # VDR value
 print(sm.particles._children()[:5])      # list of particle names
 ```
 
+## Example Program
+
+The file `example.plf` demonstrates the full query and reasoning system against the included Standard Model and PCTRM physics data. Run it with:
+
+```
+prologify run example.plf
+```
+
+The program executes 10 sections in sequence:
+
+1. **Mount data** — registers the Standard Model particle data and PCTRM gauge structure data as queryable sources.
+
+2. **Enumerate and filter** — lists all 17 particles with their charges, then filters to particles with charge > 1/3 (W, u, c, t) and particles with charge exactly -1/3 (d, s, b).
+
+3. **Multi-field join** — reads charge and mass from the same particle record using a shared variable. Combines a mass filter (> 1 GeV) with a charge filter (> 0) to find the 3 heavy positively-charged particles (W, c, t).
+
+4. **Exact arithmetic** — computes 1/3 + 1/6 = 1/2 and (1/3) × 6 - 1 = 1 with zero floating-point error. Converts the decimal 3.14 to VDR(157, 50) at parse time.
+
+5. **Transcendental functions** — computes sqrt(2) via 10 Newton iterations and pi via the Machin formula, both as exact VDR rationals.
+
+6. **Constraint verification** — verifies the gauge index sum 1 + 2 + 3 = 6 and the anomaly cancellation identity Qe + 3Qu + 3Qd = 0, both in exact rational arithmetic with no tolerance.
+
+7. **Tolerance checking** — confirms that two values (0.100 and 0.099) are within a tolerance of 0.01 using exact VDR comparison.
+
+8. **Derived relations** — defines a `heavy` relation (particles with mass > 1 GeV, 7 results) and a `charged_fermion` relation (spin-1/2 particles with nonzero charge, 9 results) using headed rules and Datalog saturation.
+
+9. **PCTRM data** — reads the gauge cost distribution across U(1), SU(2), and SU(3) from the PCTRM model data.
+
+10. **Self-join** — compares all pairs of heavy particles to find the 21 ordered pairs where particle A is heavier than particle B, demonstrating variable-scoped cross-product with filtering.
+
 ## PLF Syntax
 
 PLF is a text syntax for writing queries, rules, and directives. It is not a programming language. The parser translates PLF text into the same Term, Fact, Rule, and RuleSet data structures the engine executes.

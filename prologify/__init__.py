@@ -1,6 +1,6 @@
 """Prologify: Prolog reasoning as pure data structures."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from prologify.core.types import Term, Fact, Rule, RuleSet, PathNotFound, Row, QueryResult, ResultSet
 from prologify.core.enums import TermType, GoalClass, BuiltinOp, ComparisonType

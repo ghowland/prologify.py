@@ -453,7 +453,7 @@ class Parser:
             if not is_binary_op(tt):
                 break
             prec = precedence_of(tt)
-            if prec > min_prec:
+            if prec < min_prec:
                 break
             # Do not consume comparison operators in expression context
             # (they are goal-level, not expression-level)
