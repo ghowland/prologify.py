@@ -38,8 +38,7 @@ def patch_signals(signals_dict):
 
 def execute_script(js_code):
     """Execute JavaScript on the client via Datastar v1.0.5.
-    Appends a script tag to body using patch-elements.
-    The data-effect attribute removes the script after execution."""
+    Uses patch-elements to append a self-removing script tag to body."""
     escaped = js_code.replace("</script>", "<\\/script>")
     script_html = '<script data-effect="el.remove()">%s</script>' % escaped
     flat = " ".join(script_html.split())

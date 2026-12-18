@@ -651,7 +651,8 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         else:
             option = build_echarts_bar(labels, values, title)
 
-        events = sse.execute_script(render_chart_script(option))
+        events = sse.patch_elements(render_chart_config(qr.columns, query_id))
+        events += sse.execute_script(render_chart_script(option))
         self._send_sse(events)
 
     def _api_explain(self, state, params):
