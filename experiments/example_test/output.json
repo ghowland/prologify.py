@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "example_test",
-    "ran_at": "2026-12-18T03:05:19Z",
+    "ran_at": "2026-12-18T04:24:22Z",
     "duration_ms": 0,
     "input_hash": "5c29c029cb317ef8fce990ffb1852f556df2fadfa1432d16a7d58f162129217d"
   },
@@ -14,12 +14,12 @@
       },
       "provenance": [
         {
-          "key": "mass_a",
+          "key": "mass_b",
           "source": "local",
           "citation": "approximate"
         },
         {
-          "key": "mass_b",
+          "key": "mass_a",
           "source": "local",
           "citation": "approximate"
         }
@@ -34,12 +34,12 @@
       },
       "provenance": [
         {
-          "key": "mass_a",
+          "key": "mass_b",
           "source": "local",
           "citation": "approximate"
         },
         {
-          "key": "mass_b",
+          "key": "mass_a",
           "source": "local",
           "citation": "approximate"
         }
