@@ -168,6 +168,33 @@ Use `--dir <path>` to specify the experiments directory (default: `experiments`)
 
 Full reference: [docs/experiments.md](docs/experiments.md)
 
+## Web Server
+
+The web server provides a browser-based interface to the complete prologify system.
+
+```
+prologify serve
+```
+
+Open `http://localhost:8080` to access:
+
+- **Data Browser** — expandable tree view of all mounted data with inline VDR values, search, and inline editing.
+- **Query Editor** — PLF text editor and point-and-click query builder with sortable result tables, CSV/JSON export, and ECharts visualisation (bar, line, scatter, pie).
+- **Experiment Manager** — list, create, run, and inspect experiments with input/output detail views, provenance display, and status tracking (done, stale, pending).
+- **Function Registry** — browse all registered PLF functions by category with documentation and try-it forms for direct execution.
+- **Help Viewer** — searchable documentation for all syntax, operators, builtins, and functions with cross-references.
+- **PLF Input Bar** — always-visible text input at the bottom of the page for direct PLF queries and directives.
+
+The UI uses Datastar for backend-driven SSE reactivity, Tailwind CSS for styling, and ECharts for charts. Three CDN script tags at page load. No npm, no build step, no bundler. Use `--no-cdn` with self-hosted static files for offline or air-gapped environments.
+
+```
+prologify serve --port 9090              # Custom port
+prologify serve --host 0.0.0.0           # All interfaces
+prologify serve --no-cdn                 # Self-hosted static files
+```
+
+Full reference: [docs/server.md](docs/server.md)
+
 ## PLF Syntax
 
 PLF is a text syntax for writing queries, rules, and directives. It is not a programming language. The parser translates PLF text into the same Term, Fact, Rule, and RuleSet data structures the engine executes.

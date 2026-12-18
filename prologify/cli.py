@@ -57,17 +57,23 @@ def main():
     # Web server
     if command == "serve":
         port = 8080
+        host = ""
+        use_cdn = True
         for i in range(1, len(args)):
             if args[i] == "--port" and i + 1 < len(args):
                 try:
                     port = int(args[i + 1])
                 except ValueError:
                     pass
+            elif args[i] == "--host" and i + 1 < len(args):
+                host = args[i + 1]
+            elif args[i] == "--no-cdn":
+                use_cdn = False
         try:
-            from prologify.server.server import run_server
-            run_server(port)
-        except ImportError:
-            sys.stderr.write("Server module not yet available.\n")
+            from prologify.server.app import run_server
+            run_server(port=port, host=host, use_cdn=use_cdn)
+        except ImportError as e:
+            sys.stderr.write("Server module error: %s\n" % e)
         return
 
     # Fall through to legacy CLI

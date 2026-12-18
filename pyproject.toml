@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "prologify"
-version = "0.3.1"
+version = "0.4.0"
 description = "Prolog reasoning as pure data structures: unification, backtracking, and saturation without Prolog syntax"
 readme = "README.md"
 license = {text = "MIT"}
@@ -52,6 +52,7 @@ include = [
     "prologify/experiments/**/*.json",
     "prologify/experiments/**/*.py",
     "prologify/experiments/**/*.plf",
+    "prologify/server/static/**",
     "README.md",
     "LICENSE",
     "pyproject.toml",

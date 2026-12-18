@@ -53,6 +53,10 @@ print("\n--- Experiment System ---")
 from prologify.tests.test_experiments import run_all as run_experiments
 run_experiments()
 
+print("\n--- Web Server ---")
+from prologify.tests.test_server import run_all as run_server_tests
+run_server_tests()
+
 print("\n" + "=" * 60)
 print("ALL TEST SUITES COMPLETE")
 print("=" * 60)
