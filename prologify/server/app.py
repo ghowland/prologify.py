@@ -26,12 +26,14 @@ from prologify.display import format_value
 
 _state = None
 _use_cdn = True
+_debug = False
+_startup_plf = None
 
 
 def _get_state():
     global _state
     if _state is None:
-        _state = init_server_state()
+        _state = init_server_state(startup_plf=_startup_plf)
     return _state
 
 
@@ -139,16 +141,17 @@ def _query_result_to_json(qr):
 
 def reset_server_state():
     """Reset the server state. Used by tests for isolation."""
-    global _state
+    global _state, _startup_plf
     _state = None
+    _startup_plf = None
 
 
 class PrologifyHandler(BaseHTTPRequestHandler):
     """HTTP handler with SSE endpoints for the Datastar UI."""
 
     def log_message(self, fmt, *args):
-        sys.stderr.write("%s - %s\n" % (self.client_address[0], fmt % args))
-        pass
+        if _debug:
+            sys.stderr.write("%s - %s\n" % (self.client_address[0], fmt % args))
 
     def _send_sse(self, *events):
         """Send one or more SSE events."""
@@ -279,7 +282,11 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         if path == "/api/help/category":
             return self._api_help_category(state, params)
         if path == "/api/clear-flash":
-            return self._send_sse(sse.patch_elements('<div id="flash"></div>'))
+            return self._send_sse(sse.remove_elements("#flash"))
+        if path == "/api/toggle-mount":
+            return self._api_toggle_mount(state, params)
+        if path == "/api/discover-mounts":
+            return self._api_discover_mounts(state, params)
 
         # Static files
         if path.startswith("/static/"):
@@ -290,7 +297,8 @@ class PrologifyHandler(BaseHTTPRequestHandler):
     # --- API handlers ---
 
     def _api_mounts(self, state, params):
-        html = render_mount_list(state.repl.registry.mounts)
+        available = state.discover_available_mounts()
+        html = render_mount_list(state.repl.registry.mounts, available)
         self._send_sse(sse.patch_elements(html))
 
     def _api_list(self, state, params):
@@ -375,7 +383,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
             return
 
         events = sse.patch_elements(render_flash("Mounted '%s'" % name))
-        events += sse.patch_elements(render_mount_list(state.repl.registry.mounts))
+        events += sse.patch_elements(render_mount_list(state.repl.registry.mounts, state.discover_available_mounts()))
         self._send_sse(events)
 
     def _api_unmount(self, state, params):
@@ -385,10 +393,36 @@ class PrologifyHandler(BaseHTTPRequestHandler):
             return
         if state.repl.registry.unregister(name):
             events = sse.patch_elements(render_flash("Unmounted '%s'" % name))
-            events += sse.patch_elements(render_mount_list(state.repl.registry.mounts))
+            events += sse.patch_elements(render_mount_list(state.repl.registry.mounts, state.discover_available_mounts()))
             self._send_sse(events)
         else:
             self._send_sse(sse.patch_elements(render_error("Mount '%s' not found." % name)))
+
+    def _api_toggle_mount(self, state, params):
+        name = params.get("name", "")
+        path = params.get("path", "")
+        if not name:
+            self._send_sse(sse.patch_elements(render_error("Missing mount name.")))
+            return
+        if name in state.repl.registry.mounts:
+            state.repl.registry.unregister(name)
+        else:
+            if not path:
+                self._send_sse(sse.patch_elements(render_error("Missing path for mount '%s'." % name)))
+                return
+            if not os.path.isdir(path):
+                self._send_sse(sse.patch_elements(render_error("Not a directory: %s" % path)))
+                return
+            from prologify.mount.json_dir_mount import JsonDirMount
+            mount = JsonDirMount(name, path)
+            state.repl.registry.register(mount)
+        events = sse.patch_elements(render_mount_list(state.repl.registry.mounts, state.discover_available_mounts()))
+        self._send_sse(events)
+
+    def _api_discover_mounts(self, state, params):
+        available = state.discover_available_mounts()
+        events = sse.patch_elements(render_mount_list(state.repl.registry.mounts, available))
+        self._send_sse(events)
 
     def _api_query(self, state, params):
         plf_text = params.get("plf", params.get("plfInput", params.get("query", "")))
@@ -482,7 +516,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         events = ""
         if output.strip():
             events += sse.patch_elements('<div id="result-panel"><pre class="text-sm text-gray-300 whitespace-pre-wrap">%s</pre></div>' % esc(output))
-        events += sse.patch_elements(render_mount_list(state.repl.registry.mounts))
+        events += sse.patch_elements(render_mount_list(state.repl.registry.mounts, state.discover_available_mounts()))
         self._send_sse(events)
 
     def _api_query_sort(self, state, params):
@@ -777,7 +811,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
             em._parent_registry = state.repl.registry
             state.repl.registry.register(em)
         events = sse.patch_elements(render_flash("Experiments mounted: %s" % path))
-        events += sse.patch_elements(render_mount_list(state.repl.registry.mounts))
+        events += sse.patch_elements(render_mount_list(state.repl.registry.mounts, state.discover_available_mounts()))
         from prologify.server.views.experiments import render_experiment_list
         events += sse.patch_elements(render_experiment_list(em))
         self._send_sse(events)
@@ -1037,10 +1071,12 @@ def _term_to_csv(term):
     return str(term.to_text())
 
 
-def run_server(port=8080, host="", use_cdn=True):
+def run_server(port=8080, host="", use_cdn=True, debug=False, startup_plf=None):
     """Start the prologify HTTP server."""
-    global _use_cdn
+    global _use_cdn, _debug, _startup_plf
     _use_cdn = use_cdn
+    _debug = debug
+    _startup_plf = startup_plf
     _get_state()
     server = HTTPServer((host, port), PrologifyHandler)
     display_host = host if host else "localhost"
@@ -1051,3 +1087,4 @@ def run_server(port=8080, host="", use_cdn=True):
     except KeyboardInterrupt:
         print("\nServer stopped.")
         server.server_close()
+

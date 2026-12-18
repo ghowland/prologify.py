@@ -59,6 +59,8 @@ def main():
         port = 8080
         host = ""
         use_cdn = True
+        debug = False
+        startup_plf = None
         for i in range(1, len(args)):
             if args[i] == "--port" and i + 1 < len(args):
                 try:
@@ -69,9 +71,18 @@ def main():
                 host = args[i + 1]
             elif args[i] == "--no-cdn":
                 use_cdn = False
+            elif args[i] == "--debug":
+                debug = True
+            elif args[i] == "--startup" and i + 1 < len(args):
+                startup_plf = args[i + 1]
+        if startup_plf is None:
+            from prologify.mount.path_fallback import resolve_mount_path
+            resolved, _tried = resolve_mount_path("server_start.plf")
+            if resolved is not None:
+                startup_plf = resolved
         try:
             from prologify.server.app import run_server
-            run_server(port=port, host=host, use_cdn=use_cdn)
+            run_server(port=port, host=host, use_cdn=use_cdn, debug=debug, startup_plf=startup_plf)
         except ImportError as e:
             sys.stderr.write("Server module error: %s\n" % e)
         return

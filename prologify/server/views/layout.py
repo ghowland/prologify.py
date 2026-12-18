@@ -31,7 +31,12 @@ body { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-siz
 <script src="%(echarts_src)s"></script>
 </head>
 <body class="h-full bg-gray-950 text-gray-200 font-mono text-sm"
-      data-signals='{"navSection": "data", "mountName": "", "mountPath": "", "editValue": "", "plfInput": "", "helpQuery": ""}'>
+      data-signals:navSection="'data'"
+      data-signals:mountName="''"
+      data-signals:mountPath="''"
+      data-signals:editValue="''"
+      data-signals:plfInput="''"
+      data-signals:helpQuery="''">
 
 <div class="h-full flex flex-col">
 
@@ -115,7 +120,7 @@ body { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-siz
 
 </div>
 
-<!-- Initial load: fetch mount list -->
+<!-- Initial load: fetch mount list and discover available mounts -->
 <div data-init="@get('/api/mounts')"></div>
 
 </body>

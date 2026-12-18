@@ -86,7 +86,7 @@ class Parser:
             tt = self._peek_tt()
 
             # Directive
-            if tt >= TT.DIR_MOUNT and tt <= TT.DIR_ALIAS:
+            if tt >= TT.DIR_MOUNT and tt <= TT.DIR_EXPERIMENT:
                 self._parse_directive()
                 continue
 
@@ -107,7 +107,8 @@ class Parser:
         return self.result
 
     def _parse_directive(self):
-        """Parse a directive line. Consumes tokens to end of line or period."""
+        """Parse a directive line. Consumes tokens to end of line or period.
+        Joins IDENT/OP_SLASH/IDENT sequences into single path strings."""
         tok = self._advance()
         dir_type = tok.tt
         args = []
@@ -118,8 +119,15 @@ class Parser:
                 args.append(("string", t.string_value))
                 self._advance()
             elif t.tt == TT.IDENT or t.tt == TT.DOTPATH:
-                args.append(("ident", t.text))
+                # Collect path: join IDENT (/ IDENT)* sequences
+                path_text = t.text
                 self._advance()
+                while (self._peek_tt() == TT.OP_SLASH
+                       and self._peek_at_offset(1) in (TT.IDENT, TT.DOTPATH)):
+                    self._advance()  # skip /
+                    path_text += "/" + self._peek().text
+                    self._advance()  # skip next ident
+                args.append(("ident", path_text))
             elif t.tt == TT.INTEGER:
                 args.append(("int", t.int_value))
                 self._advance()

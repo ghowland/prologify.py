@@ -6,30 +6,54 @@ from prologify.core.types import PathNotFound
 from prologify.display import format_value
 
 
-def render_mount_list(mounts):
-    """Render the mount list sidebar."""
+def render_mount_list(mounts, available=None):
+    """Render the mount list sidebar with toggle buttons for discovered mounts.
+    available is a list of (name, path, is_active) from discover_available_mounts.
+    Active mounts are clickable to browse. All discovered mounts have a toggle."""
     parts = []
     parts.append('<div id="mount-list">')
     parts.append('<div class="text-teal-400 text-xs font-bold mb-2 uppercase tracking-wide">Mounts</div>')
 
-    if len(mounts) == 0:
-        parts.append('<div class="text-gray-500 text-sm">No mounts configured.</div>')
-    else:
-        for name in sorted(mounts.keys()):
+    # Render discovered mounts as toggle buttons
+    if available is not None and len(available) > 0:
+        for name, path, is_active in available:
+            parts.append('<div class="flex items-center justify-between py-1">')
+            if is_active:
+                parts.append('<span class="text-teal-400 cursor-pointer hover:underline text-sm flex-1" data-on:click="@get(\'/api/list?path=%s\')">%s</span>' % (name, esc(name)))
+                parts.append('<button class="text-xs px-2 py-0.5 rounded bg-teal-700 text-teal-100 hover:bg-teal-600" data-on:click="@post(\'/api/toggle-mount?name=%s&path=%s\')">on</button>' % (name, esc(path)))
+            else:
+                parts.append('<span class="text-gray-500 text-sm flex-1">%s</span>' % esc(name))
+                parts.append('<button class="text-xs px-2 py-0.5 rounded bg-gray-700 text-gray-400 hover:bg-gray-600" data-on:click="@post(\'/api/toggle-mount?name=%s&path=%s\')">off</button>' % (name, esc(path)))
+            parts.append('</div>')
+
+    # Render any active mounts not in the discovered list (custom mounts)
+    discovered_names = set()
+    if available is not None:
+        discovered_names = set(name for name, _p, _a in available)
+    custom_mounts = sorted(n for n in mounts.keys() if n not in discovered_names)
+    if len(custom_mounts) > 0:
+        parts.append('<div class="mt-2 border-t border-gray-700 pt-2">')
+        parts.append('<div class="text-gray-500 text-xs mb-1">Custom</div>')
+        for name in custom_mounts:
             mount = mounts[name]
             mount_type = type(mount).__name__
             parts.append('<div class="flex items-center justify-between py-1 group">')
-            parts.append('<span class="text-teal-400 cursor-pointer hover:underline text-sm" data-on:click="@get(\'/api/list?path=%s\')">%s</span>' % (name, esc(name)))
-            parts.append('<div class="flex gap-1 opacity-0 group-hover:opacity-100">')
+            parts.append('<span class="text-teal-400 cursor-pointer hover:underline text-sm flex-1" data-on:click="@get(\'/api/list?path=%s\')">%s</span>' % (name, esc(name)))
+            parts.append('<div class="flex gap-1 items-center">')
             parts.append('<span class="text-gray-600 text-xs">%s</span>' % mount_type[:8])
             parts.append('<button class="text-xs text-red-400 hover:text-red-300" data-on:click="@post(\'/api/unmount?name=%s\')">×</button>' % name)
             parts.append('</div>')
             parts.append('</div>')
+        parts.append('</div>')
 
-    # Add mount form
+    if len(mounts) == 0 and (available is None or len(available) == 0):
+        parts.append('<div class="text-gray-500 text-sm">No mounts available.</div>')
+
+    # Manual mount form at the bottom
     parts.append('<div class="mt-3 border-t border-gray-700 pt-2">')
-    parts.append('<input id="mount-name-input" class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1" placeholder="name" data-bind="mountName" />')
-    parts.append('<input id="mount-path-input" class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1" placeholder="path" data-bind="mountPath" />')
+    parts.append('<div class="text-gray-500 text-xs mb-1">Manual mount</div>')
+    parts.append('<input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1" placeholder="name" data-bind:mountName />')
+    parts.append('<input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1" placeholder="path" data-bind:mountPath />')
     parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-2 py-1 rounded hover:bg-teal-600 w-full" data-on:click="@post(\'/api/mount\')">+ Mount</button>')
     parts.append('</div>')
 
