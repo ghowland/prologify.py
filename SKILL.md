@@ -75,6 +75,8 @@ Empty format (when all data comes from mounts):
 
 Values from input.json are addressable as `input.{key}` in goals.
 
+**Input data is flat.** Each key under `data` holds one value. Nested objects with sub-keys are not traversable as paths. Variable enumeration (`input.Name` with uppercase `Name`) does not work on input data. For structured data with enumerable children, write a JSON file to disk and mount it with a `mount` directive.
+
 ### experiment.json
 
 ```json
@@ -171,6 +173,8 @@ When both headed and unheaded rules exist, headed rules saturate first, then unh
 
 ## Goals
 
+**Path segment capitalisation rule:** In any dotted predicate path, each segment starting with A-Z is a variable (enumerated by the engine). Each segment starting with lowercase, digit, or underscore is a literal (resolved directly). `mydata.items.X.value` enumerates all keys at the `X` position. `mydata.items.electron.value` resolves `electron` directly.
+
 ### Data Goal — Access vdr_data Constants
 
 Use a dotted predicate to resolve a canonical name from the vdr-math dataset:
@@ -241,6 +245,90 @@ Prefix the predicate with `!`. All variables must be bound before the negation g
 
 Keeps the row only if X is not in the `visited` relation.
 
+### Aggregation Goal — Summarise a Relation
+
+Aggregation operates on a named relation (produced by a headed rule). The first argument is the relation name as an atom. The second argument is the column index (0-based) as an integer. The third argument is the output variable.
+
+```json
+{"predicate": "count", "args": [
+  {"type": "atom", "atom": "heavy"},
+  {"type": "variable", "variable": "N"}
+]}
+```
+
+Counts the number of rows in the `heavy` relation.
+
+```json
+{"predicate": "sum", "args": [
+  {"type": "atom", "atom": "heavy"},
+  {"type": "number", "number": 1},
+  {"type": "variable", "variable": "Total"}
+]}
+```
+
+Sums column 1 of the `heavy` relation. Column indices are 0-based and correspond to the order of variables in the headed rule's `head_fact` args.
+
+```json
+{"predicate": "min", "args": [
+  {"type": "atom", "atom": "heavy"},
+  {"type": "number", "number": 1},
+  {"type": "variable", "variable": "Smallest"}
+]}
+
+{"predicate": "max", "args": [
+  {"type": "atom", "atom": "heavy"},
+  {"type": "number", "number": 1},
+  {"type": "variable", "variable": "Largest"}
+]}
+```
+
+Aggregation goals require that the named relation already exists (from a headed rule that saturated before this query runs).
+
+### Registered Functions — VDR Math
+
+These functions are available as goal predicates. Input arguments must be bound. The last argument binds the result.
+
+| Predicate | Args | Description |
+|-----------|------|-------------|
+| `sqrt` | `(Value, Iterations, Out)` | Square root via Newton iterations |
+| `pi` | `(Iterations, Out)` | Pi via Machin formula |
+| `sin` | `(Value, Iterations, Out)` | Sine |
+| `cos` | `(Value, Iterations, Out)` | Cosine |
+| `ln` | `(Value, Iterations, Out)` | Natural logarithm |
+| `exp` | `(Value, Iterations, Out)` | Exponential |
+| `arctan` | `(Value, Iterations, Out)` | Arctangent |
+| `abs` | `(Value, Out)` | Absolute value |
+| `neg` | `(Value, Out)` | Negate |
+| `factorial` | `(N, Out)` | Factorial (integer N) |
+| `gcd` | `(A, B, Out)` | Greatest common divisor |
+| `lcm` | `(A, B, Out)` | Least common multiple |
+| `binom` | `(N, K, Out)` | Binomial coefficient |
+| `harmonic` | `(N, Out)` | Harmonic number H_N |
+| `totient` | `(N, Out)` | Euler's totient φ(N) |
+| `to_float` | `(Value, Out)` | Convert VDR to float |
+| `to_decimal` | `(Value, Digits, Out)` | Decimal string representation |
+| `normalize` | `(Value, Out)` | GCD-reduce a VDR |
+| `rebase` | `(Value, NewD, Out)` | Change denominator |
+| `vdr_pow` | `(Base, Exponent, Out)` | Exponentiation |
+| `vdr_within_tolerance` | `(A, B, Tolerance)` | Filter: keeps row if |A-B| ≤ Tolerance |
+| `det` | `(Matrix, Out)` | Matrix determinant |
+| `inv` | `(Matrix, Out)` | Matrix inverse |
+| `solve` | `(Matrix, Vector, Out)` | Solve linear system |
+| `dot` | `(VecA, VecB, Out)` | Dot product |
+| `norm_sq` | `(Vector, Out)` | Squared norm |
+| `trace` | `(Matrix, Out)` | Matrix trace |
+| `transpose` | `(Matrix, Out)` | Matrix transpose |
+
+Example — compute sqrt(2) to 10 Newton iterations:
+
+```json
+{"predicate": "sqrt", "args": [
+  {"type": "vdr", "v": 2, "d": 1, "r": 0},
+  {"type": "number", "number": 10},
+  {"type": "variable", "variable": "Root2"}
+]}
+```
+
 ## Output Specs
 
 Each output spec extracts one variable from the result rows:
@@ -250,6 +338,10 @@ Each output spec extracts one variable from the result rows:
 ```
 
 The variable must match a variable name bound in the rule body (uppercase, matching exactly). The name becomes the key in the stdout output.
+
+**Output specs extract from the first result row only.** For single-row computations (arithmetic chains, identity checks, constant lookups), this is correct. For multi-row results (enumeration queries, relation queries), omit the `outputs` list entirely and the full result table prints to stdout.
+
+To aggregate multi-row results into a single output value, use a headed rule to derive the relation, then use `count`, `sum`, `min`, or `max` in the query rule to reduce the relation to one row, and extract that row with an output spec.
 
 ## Available Data Sources
 
