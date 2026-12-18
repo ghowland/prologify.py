@@ -976,13 +976,24 @@ Dict subclass that records which keys were accessed via `__getitem__` and `get`.
 
 | Function | Returns | Description |
 |----------|---------|-------------|
-| `run_experiment(name, root_dirs, experiment_mount=None)` | RunResult | Run one experiment by name |
+| `run_once(experiment_path, input_path=None, output_path=None)` | RunResult | Run an experiment file directly without a directory structure. Accepts `.json`, `.plf`, or `.py`. Input is optional. Output goes to stdout unless `output_path` is set |
+| `run_experiment(name, root_dirs, experiment_mount=None)` | RunResult | Run one experiment by name from a directory structure |
 | `run_all(root_dirs, experiment_mount=None)` | list[RunResult] | Run all in dependency order |
 | `run_program(program_path, root_dirs, experiment_mount=None)` | list[RunResult] | Run experiments listed in program file |
 | `load_experiment(name, root_dirs)` | (instance, error) | Load module without running |
 | `register_experiment_functions(name, instance, fn_registry)` | int | Register functions from experiment.register() |
 | `print_report(result)` | None | Print RunResult |
 | `print_auto_report(name, exp_dir)` | None | Print from output.json |
+
+Internal functions for run-once:
+
+| Function | Returns | Description |
+|----------|---------|-------------|
+| `_run_once_json(experiment_path, exp_name, registry, resolved_input, output_path, start_ms)` | RunResult | Execute a JSON experiment via `load_experiment_json` and `run_flow_rule_set` |
+| `_run_once_plf(experiment_path, exp_name, registry, resolved_input, output_path, start_ms)` | RunResult | Execute a PLF experiment via `run_plf_file` |
+| `_run_once_py(experiment_path, exp_name, registry, resolved_input, output_path, start_ms)` | RunResult | Execute a Python experiment by loading the module and calling `compute()` |
+| `_apply_directives(registry, directives)` | None | Process mount/vdr_constants/vdr_data directive dicts against a registry |
+| `_write_run_once_output(output_path, results, duration_ms)` | None | Write results dict to JSON file |
 
 Internal functions handle: loading input/output JSON, resolving imports (from vdr-math or other experiments), building tracking context, computing provenance, writing output.json with VDR values and provenance chains, dependency ordering via topological sort, PLF experiment execution with temporary input mount and `:output` directives.
 
@@ -1017,6 +1028,7 @@ JSON serialization for Term/Fact/Rule/RuleSet.
 | `save_fact(fact)` | dict | Serialize Fact |
 | `save_rule(rule)` | dict | Serialize Rule |
 | `save_rule_set(file_path, rule_set)` | None | Write to JSON file |
+| `load_experiment_json(file_path)` | (RuleSet, list, list) | Load experiment JSON. Returns `(rule_set, outputs_list, directives_list)`. Outputs are dicts with `name`, `variable`, `description`. Directives are dicts with `type` and `args` |
 
 ---
 

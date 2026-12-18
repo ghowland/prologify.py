@@ -1,4 +1,30 @@
 {
-  "duration_ms": 27,
+  "duration_ms": 65,
   "results": {
-    "n1": 
+    "n1": {
+      "v": 1,
+      "d": 1,
+      "r": 0,
+      "float": 1.0
+    },
+    "n2": {
+      "v": 2,
+      "d": 1,
+      "r": 0,
+      "float": 2.0
+    },
+    "n3": {
+      "v": 3,
+      "d": 1,
+      "r": 0,
+      "float": 3.0
+    },
+    "total": {
+      "v": 6,
+      "d": 1,
+      "r": 0,
+      "float": 6.0
+    },
+    "verified": "PASS"
+  }
+}

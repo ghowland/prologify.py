@@ -564,6 +564,118 @@ Use `--dir <path>` to specify the experiments directory (default: `experiments`)
 
 Full reference: [docs/experiments.md](docs/experiments.md)
 
+### Run-Once Mode
+
+Run-once mode executes an experiment file directly without a directory structure. Any experiment type works: `.json`, `.plf`, or `.py`. Input data is optional. Output goes to stdout unless `--output` specifies a path.
+
+```
+prologify experiment run-once <experiment.json|.plf|.py> [input.json] [--output results.json]
+```
+
+#### JSON experiment (LLM-friendly)
+
+The JSON format encodes the same Term/Fact/Rule data structures the engine uses. An LLM can produce this file without understanding PLF syntax. The `directives` list mounts data sources. The `outputs` list declares which result variables to extract.
+
+```json
+{
+  "name": "charge_sum",
+  "directives": [
+    {"type": "mount", "args": ["sm", "data/sm"]}
+  ],
+  "rules": [
+    {
+      "head": "",
+      "head_fact": {"predicate": "", "args": []},
+      "body": [
+        {"predicate": "sm.particles.electron.charge", "args": [{"type": "variable", "variable": "Qe"}]},
+        {"predicate": "sm.particles.u.charge", "args": [{"type": "variable", "variable": "Qu"}]},
+        {"predicate": "sm.particles.u.color_multiplicity", "args": [{"type": "variable", "variable": "Nc"}]},
+        {"predicate": "mul", "args": [{"type": "variable", "variable": "Qu"}, {"type": "variable", "variable": "Nc"}, {"type": "variable", "variable": "QuNc"}]},
+        {"predicate": "add", "args": [{"type": "variable", "variable": "Qe"}, {"type": "variable", "variable": "QuNc"}, {"type": "variable", "variable": "Total"}]}
+      ]
+    }
+  ],
+  "outputs": [
+    {"name": "qe", "variable": "Qe", "description": "Electron charge"},
+    {"name": "qu_nc", "variable": "QuNc", "description": "Up quark charge times color multiplicity"},
+    {"name": "total", "variable": "Total", "description": "Qe + Nc*Qu partial sum"}
+  ]
+}
+```
+
+Run it:
+
+```
+$ prologify experiment run-once experiment.json
+  experiment
+  qe           = VDR: [-1, 1, 0]  (-1.0)
+  qu_nc        = VDR: [2, 1, 0]  (2.0)
+  total        = VDR: [1, 1, 0]  (1.0)
+```
+
+Save results to a file:
+
+```
+$ prologify experiment run-once experiment.json --output results.json
+$ cat results.json
+{
+  "duration_ms": 28,
+  "results": {
+    "qe": {"v": -1, "d": 1, "r": 0, "float": -1.0},
+    "qu_nc": {"v": 2, "d": 1, "r": 0, "float": 2.0},
+    "total": {"v": 1, "d": 1, "r": 0, "float": 1.0}
+  }
+}
+```
+
+#### PLF experiment
+
+Any `.plf` file runs directly. It has full access to mounts, directives, headed rules, and queries:
+
+```
+$ prologify experiment run-once examples/my_query.plf
+Mounted 'sm' -> prologify/data/sm (directory)
+Rule: heavy(Name, Mass)
+Name:atom  Mass:vdr
+---------  ------------------------------
+H          [125100, 1000, 0]  (125.1)
+...
+7 rows
+```
+
+#### Python experiment
+
+A `.py` file must contain a class with a `compute(data)` method. The method receives a dict of input values (VDR objects) and returns a dict of results:
+
+```python
+class GaugeSum:
+    def compute(self, data):
+        total = data["n1"] + data["n2"] + data["n3"]
+        return {"total": total, "verified": "PASS" if total == 6 else "FAIL"}
+```
+
+```
+$ prologify experiment run-once my_calc.py my_input.json --output out.json
+  my_calc
+  total        = [6, 1, 0]
+  verified     = PASS
+```
+
+#### JSON experiment format reference
+
+| Key | Type | Required | Description |
+|-----|------|----------|-------------|
+| `name` | string | yes | Experiment name |
+| `rules` | list | yes | List of Rule objects (same format as `program_loader.py`) |
+| `outputs` | list | no | Output variable extraction specs |
+| `directives` | list | no | Mount and import directives to execute before rules |
+
+Each output spec: `{"name": "key_name", "variable": "ColumnVar", "description": "text"}`.
+
+Each directive: `{"type": "mount", "args": ["name", "path"]}`. Supported types: `mount`, `vdr_constants`, `vdr_data`.
+
+Run-once is a full Prologify system. The experiment can mount anything a normal PLF or JSON program can. The only missing feature compared to the REPL is `explain`, which is REPL-only.
+
 ## Web Server
 
 The web server provides a browser-based interface to the complete prologify system. The server uses Datastar v1.0.5 for backend-driven SSE reactivity, Tailwind CSS for styling, and ECharts for charts. Three CDN script tags at page load. No npm, no build step, no bundler.
