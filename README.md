@@ -194,6 +194,75 @@ Queries start with `?-`. Headed rules use `:-`. The `explain` command shows how 
 ?- explain 'sm.particles.X.charge(Q), Q > (1, 3)'
 ```
 
+### Explain Command
+
+`explain` is a REPL-only interactive command. It is not a PLF directive and cannot be used in `.plf` files. It shows the engine's analysis and execution plan for a goal list or headed rule before running it.
+
+```
+prologify
+```
+
+```
+?- :mount sm "prologify/data/sm"
+Mounted 'sm' -> prologify/data/sm (directory)
+
+?- explain sm.particles.Name.charge(Q), Q > (1, 3)
+
+  Rule Analysis:
+
+  Head:   (none -- unheaded query)
+  Type:   Query -- returns rows directly
+
+  Goal 1: sm.particles.Name.charge
+    Type:     Pattern
+    Mount:    sm
+    Path:     sm -> particles -> [Name: enumerate 17 keys] -> charge
+    Binds:    Name (column 0), Q (column 1)
+    Width:    17 (one row per key)
+
+  Goal 2: gt
+    Type:     Builtin
+    Builtin:  gt (>)
+    Uses:     Q (column 1)
+    Effect:   Filter -- keeps or drops rows
+
+  Execution Order (after optimisation):
+    1. Goal 1 -- Pattern (width 17 (one row per key))
+    2. Goal 2 -- Builtin (width 1 (filter or compute))
+
+  Columns at completion: Name, Q
+
+?- explain heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1)
+
+  Rule Analysis:
+
+  Head:   heavy(Name, Mass)
+  Type:   Headed rule -- publishes to relation 'heavy'
+  Layer:  0
+
+  Goal 1: sm.particles.Name.mass
+    Type:     Pattern
+    Mount:    sm
+    Path:     sm -> particles -> [Name: enumerate 17 keys] -> mass
+    Binds:    Name (column 0), Mass (column 1)
+    Width:    17 (one row per key)
+
+  Goal 2: gt
+    Type:     Builtin
+    Builtin:  gt (>)
+    Uses:     Mass (column 1)
+    Effect:   Filter -- keeps or drops rows
+
+  Execution Order (after optimisation):
+    1. Goal 1 -- Pattern (width 17 (one row per key))
+    2. Goal 2 -- Builtin (width 1 (filter or compute))
+
+  Columns at completion: Name, Mass
+  Projection: Name, Mass -> relation 'heavy'
+```
+
+The explain command works in the REPL and in the web server's PLF input bar. It does not work in `.plf` files because the parser does not recognise it as a keyword — the REPL and server intercept the `explain` prefix before the input reaches the parser.
+
 ### Experiment Directives
 
 Experiment directives are available when an experiment directory is mounted:

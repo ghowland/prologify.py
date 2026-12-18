@@ -446,6 +446,16 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         if stripped.startswith(":"):
             return self._api_directive(state, stripped)
 
+        # Check if this is an explain command
+        if stripped.startswith("explain ") or stripped.startswith("explain\t"):
+            explain_text = stripped[8:].strip()
+            if explain_text:
+                from prologify.plf.explain import explain
+                output = explain(explain_text, state.repl.registry)
+                from prologify.server.views.query import render_explain_output
+                self._send_sse(sse.patch_elements(render_explain_output(output)))
+                return
+
         # Execute as PLF
         from prologify.core.types import QueryResult
         from prologify.engine.silog_analysis import ColumnMap, analyze_statement
