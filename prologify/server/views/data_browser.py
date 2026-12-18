@@ -19,10 +19,10 @@ def render_mount_list(mounts):
             mount = mounts[name]
             mount_type = type(mount).__name__
             parts.append('<div class="flex items-center justify-between py-1 group">')
-            parts.append('<span class="text-teal-400 cursor-pointer hover:underline text-sm" data-on-click="@get(\'/api/list?path=%s\')">%s</span>' % (name, esc(name)))
+            parts.append('<span class="text-teal-400 cursor-pointer hover:underline text-sm" data-on:click="@get(\'/api/list?path=%s\')">%s</span>' % (name, esc(name)))
             parts.append('<div class="flex gap-1 opacity-0 group-hover:opacity-100">')
             parts.append('<span class="text-gray-600 text-xs">%s</span>' % mount_type[:8])
-            parts.append('<button class="text-xs text-red-400 hover:text-red-300" data-on-click="@post(\'/api/unmount?name=%s\')">×</button>' % name)
+            parts.append('<button class="text-xs text-red-400 hover:text-red-300" data-on:click="@post(\'/api/unmount?name=%s\')">×</button>' % name)
             parts.append('</div>')
             parts.append('</div>')
 
@@ -30,7 +30,7 @@ def render_mount_list(mounts):
     parts.append('<div class="mt-3 border-t border-gray-700 pt-2">')
     parts.append('<input id="mount-name-input" class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1" placeholder="name" data-bind="mountName" />')
     parts.append('<input id="mount-path-input" class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1" placeholder="path" data-bind="mountPath" />')
-    parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-2 py-1 rounded hover:bg-teal-600 w-full" data-on-click="@post(\'/api/mount\')">+ Mount</button>')
+    parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-2 py-1 rounded hover:bg-teal-600 w-full" data-on:click="@post(\'/api/mount\')">+ Mount</button>')
     parts.append('</div>')
 
     parts.append('</div>')
@@ -62,7 +62,7 @@ def render_tree_children(path, children, registry):
             sub_children = registry.list_children(child_path)
             if len(sub_children) > 0:
                 # Branch node
-                parts.append('<div id="node-%s" class="flex items-center py-1 px-2 hover:bg-gray-800 rounded cursor-pointer" data-on-click="@get(\'/api/list?path=%s\')">' % (child_id, child_path))
+                parts.append('<div id="node-%s" class="flex items-center py-1 px-2 hover:bg-gray-800 rounded cursor-pointer" data-on:click="@get(\'/api/list?path=%s\')">' % (child_id, child_path))
                 parts.append('<span class="text-gray-500 mr-2 text-xs">▶</span>')
                 parts.append('<span class="text-green-300 text-sm">%s</span>' % esc(child))
                 parts.append('<span class="text-gray-600 text-xs ml-2">(%d)</span>' % len(sub_children))
@@ -82,7 +82,7 @@ def render_tree_children(path, children, registry):
                     parts.append('<span class="text-gray-500 mr-2 text-xs">●</span>')
                     parts.append('<span class="text-green-300 text-sm mr-3">%s</span>' % esc(child))
                     parts.append('<span class="text-sm">%s</span>' % value_html)
-                    parts.append('<button class="text-xs text-gray-600 hover:text-teal-400 ml-auto opacity-0 group-hover:opacity-100" data-on-click="@get(\'/api/edit-form?path=%s\')">edit</button>' % child_path)
+                    parts.append('<button class="text-xs text-gray-600 hover:text-teal-400 ml-auto opacity-0 group-hover:opacity-100" data-on:click="@get(\'/api/edit-form?path=%s\')">edit</button>' % child_path)
                     parts.append('</div>')
         parts.append('</div>')
 
@@ -113,7 +113,7 @@ def render_leaf_detail(path, value):
         parts.append('<div class="text-sm">%s</div>' % esc(format_value(value)))
 
     # Edit button
-    parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded mt-2 hover:bg-gray-600" data-on-click="@get(\'/api/edit-form?path=%s\')">Edit</button>' % path)
+    parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded mt-2 hover:bg-gray-600" data-on:click="@get(\'/api/edit-form?path=%s\')">Edit</button>' % path)
 
     parts.append('</div>')
     return "\n".join(parts)
@@ -131,12 +131,12 @@ def render_edit_form(path, current_value):
     parts = []
     parts.append('<div id="detail-panel">')
     parts.append('<div class="text-teal-400 text-sm font-bold mb-2">Edit: %s</div>' % esc(path))
-    parts.append('<form id="%s" data-on-submit__prevent="@post(\'/api/set\')">' % elem_id)
+    parts.append('<form id="%s" data-on:submit__prevent="@post(\'/api/set\')">' % elem_id)
     parts.append('<input type="hidden" name="path" value="%s" />' % esc(path))
     parts.append('<input class="w-full bg-gray-900 text-gray-300 text-sm border border-gray-700 rounded px-2 py-1 mb-2 font-mono" name="value" value="%s" data-bind="editValue" />' % esc(display))
     parts.append('<div class="flex gap-2">')
     parts.append('<button type="submit" class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600">Save</button>')
-    parts.append('<button type="button" class="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded hover:bg-gray-600" data-on-click="@get(\'/api/inspect?path=%s\')">Cancel</button>' % path)
+    parts.append('<button type="button" class="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded hover:bg-gray-600" data-on:click="@get(\'/api/inspect?path=%s\')">Cancel</button>' % path)
     parts.append('</div>')
     parts.append('</form>')
     parts.append('</div>')
@@ -151,7 +151,7 @@ def render_data_search_results(query, results):
 
     for path, value in results:
         value_html = _format_inline_value(value)
-        parts.append('<div class="flex items-center py-1 px-2 hover:bg-gray-800 rounded cursor-pointer" data-on-click="@get(\'/api/list?path=%s\')">' % path)
+        parts.append('<div class="flex items-center py-1 px-2 hover:bg-gray-800 rounded cursor-pointer" data-on:click="@get(\'/api/list?path=%s\')">' % path)
         parts.append('<span class="text-teal-400 text-sm mr-3">%s</span>' % esc(path))
         parts.append('<span class="text-sm">%s</span>' % value_html)
         parts.append('</div>')

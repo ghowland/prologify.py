@@ -8,23 +8,26 @@ import json
 
 def patch_elements(html, merge_mode="morph"):
     """Create a datastar-patch-elements SSE event.
-    html must contain elements with unique IDs.
-    merge_mode: 'morph' (default), 'inner', 'outer', 'prepend', 'append'."""
+    Datastar v1.0.5 format:
+      event: datastar-patch-elements
+      data: mode morph
+      data: elements <html on single line>
+    """
+    flat = " ".join(html.split())
     lines = []
-    lines.append("event: datastar-merge-fragments")
-    lines.append("data: fragments %s" % html.replace("\n", "\ndata: "))
+    lines.append("event: datastar-patch-elements")
     if merge_mode != "morph":
-        lines.append("data: mergeMode %s" % merge_mode)
+        lines.append("data: mode %s" % merge_mode)
+    lines.append("data: elements %s" % flat)
     lines.append("")
     lines.append("")
     return "\n".join(lines)
 
 
 def patch_signals(signals_dict):
-    """Create a datastar-merge-signals SSE event.
-    signals_dict is a dict of signal name -> value."""
+    """Create a datastar-patch-signals SSE event."""
     lines = []
-    lines.append("event: datastar-merge-signals")
+    lines.append("event: datastar-patch-signals")
     lines.append("data: signals %s" % json.dumps(signals_dict))
     lines.append("")
     lines.append("")
@@ -33,18 +36,20 @@ def patch_signals(signals_dict):
 
 def execute_script(js_code):
     """Create a datastar-execute-script SSE event."""
+    flat = " ".join(js_code.split())
     lines = []
     lines.append("event: datastar-execute-script")
-    lines.append("data: script %s" % js_code.replace("\n", "\ndata: "))
+    lines.append("data: script %s" % flat)
     lines.append("")
     lines.append("")
     return "\n".join(lines)
 
 
 def remove_elements(element_id):
-    """Create an SSE event that removes an element by ID."""
+    """Create a datastar-patch-elements remove SSE event."""
     lines = []
-    lines.append("event: datastar-remove-fragments")
+    lines.append("event: datastar-patch-elements")
+    lines.append("data: mode remove")
     lines.append("data: selector #%s" % element_id)
     lines.append("")
     lines.append("")

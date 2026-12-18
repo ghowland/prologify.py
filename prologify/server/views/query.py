@@ -12,12 +12,12 @@ def render_query_view(mounts):
     return """<div id="main-content">
 <div class="flex gap-2 mb-3">
   <button class="text-xs px-3 py-1 rounded bg-teal-700 text-teal-100" id="tab-text"
-          data-on-click="document.getElementById('query-text').style.display='block'; document.getElementById('query-builder').style.display='none'; this.className='text-xs px-3 py-1 rounded bg-teal-700 text-teal-100'; document.getElementById('tab-builder').className='text-xs px-3 py-1 rounded bg-gray-700 text-gray-300';">Text</button>
+          data-on:click="document.getElementById('query-text').style.display='block'; document.getElementById('query-builder').style.display='none'; this.className='text-xs px-3 py-1 rounded bg-teal-700 text-teal-100'; document.getElementById('tab-builder').className='text-xs px-3 py-1 rounded bg-gray-700 text-gray-300';">Text</button>
   <button class="text-xs px-3 py-1 rounded bg-gray-700 text-gray-300" id="tab-builder"
-          data-on-click="document.getElementById('query-text').style.display='none'; document.getElementById('query-builder').style.display='block'; this.className='text-xs px-3 py-1 rounded bg-teal-700 text-teal-100'; document.getElementById('tab-text').className='text-xs px-3 py-1 rounded bg-gray-700 text-gray-300';">Builder</button>
+          data-on:click="document.getElementById('query-text').style.display='none'; document.getElementById('query-builder').style.display='block'; this.className='text-xs px-3 py-1 rounded bg-teal-700 text-teal-100'; document.getElementById('tab-text').className='text-xs px-3 py-1 rounded bg-gray-700 text-gray-300';">Builder</button>
   <div class="flex-1"></div>
   <button class="text-xs px-3 py-1 rounded bg-gray-700 text-gray-300 hover:bg-gray-600"
-          data-on-click="@post('/api/explain')">Explain</button>
+          data-on:click="@post('/api/explain')">Explain</button>
 </div>
 
 <!-- Text mode -->
@@ -29,9 +29,9 @@ def render_query_view(mounts):
             data-bind="queryText"></textarea>
   <div class="flex gap-2 mt-2">
     <button class="bg-teal-600 text-white px-4 py-1 rounded hover:bg-teal-500 text-sm font-bold"
-            data-on-click="@post('/api/query')">Run ▶</button>
+            data-on:click="@post('/api/query')">Run ▶</button>
     <button class="bg-gray-700 text-gray-300 px-3 py-1 rounded hover:bg-gray-600 text-sm"
-            data-on-click="document.getElementById('query-textarea').value='';">Clear</button>
+            data-on:click="document.getElementById('query-textarea').value='';">Clear</button>
   </div>
 </div>
 
@@ -48,7 +48,7 @@ def render_query_view(mounts):
       <label class="text-xs text-gray-500">Mount:</label>
       <select class="bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1"
               data-bind="builderMount"
-              data-on-change="@get('/api/builder/children?path=' + this.value)">
+              data-on:change="@get('/api/builder/children?path=' + this.value)">
         <option value="">--</option>
         %(mount_options)s
       </select>
@@ -91,14 +91,14 @@ def render_query_view(mounts):
     </div>
 
     <button class="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded hover:bg-gray-600"
-            data-on-click="@post('/api/builder/add-goal')">+ Add Goal</button>
+            data-on:click="@post('/api/builder/add-goal')">+ Add Goal</button>
   </div>
 
   <div class="flex gap-2">
     <button class="bg-teal-600 text-white px-4 py-1 rounded hover:bg-teal-500 text-sm font-bold"
-            data-on-click="@post('/api/builder/run')">Run ▶</button>
+            data-on:click="@post('/api/builder/run')">Run ▶</button>
     <button class="bg-gray-700 text-gray-300 px-3 py-1 rounded hover:bg-gray-600 text-sm"
-            data-on-click="@post('/api/builder/to-plf')">To PLF</button>
+            data-on:click="@post('/api/builder/to-plf')">To PLF</button>
   </div>
 </div>
 </div>""" % {"mount_options": mount_options}
@@ -122,7 +122,7 @@ def render_builder_goal_list(goals):
         parts.append('<div class="flex items-center gap-2 py-1 px-2 bg-gray-800 rounded mb-1 text-xs">')
         parts.append('<span class="text-gray-500">%d.</span>' % (i + 1))
         parts.append('<span class="text-teal-300 font-mono">%s</span>' % esc(goal))
-        parts.append('<button class="text-red-400 hover:text-red-300 ml-auto" data-on-click="@post(\'/api/builder/remove-goal?index=%d\')">×</button>' % i)
+        parts.append('<button class="text-red-400 hover:text-red-300 ml-auto" data-on:click="@post(\'/api/builder/remove-goal?index=%d\')">×</button>' % i)
         parts.append('</div>')
     parts.append('</div>')
     return "\n".join(parts)

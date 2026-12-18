@@ -78,8 +78,8 @@ def render_result_table(qr, query_id, page=0, page_size=20, sort_col="", sort_di
     parts.append('<div class="flex justify-between items-center mb-2">')
     parts.append('<span class="text-gray-400 text-sm">%d rows</span>' % total)
     parts.append('<div class="flex gap-2">')
-    parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hover:bg-gray-600" data-on-click="@get(\'/api/export?query_id=%d&format=csv\')">CSV</button>' % query_id)
-    parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hover:bg-gray-600" data-on-click="@get(\'/api/export?query_id=%d&format=json\')">JSON</button>' % query_id)
+    parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hover:bg-gray-600" data-on:click="@get(\'/api/export?query_id=%d&format=csv\')">CSV</button>' % query_id)
+    parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hover:bg-gray-600" data-on:click="@get(\'/api/export?query_id=%d&format=json\')">JSON</button>' % query_id)
     parts.append('</div>')
     parts.append('</div>')
 
@@ -94,7 +94,7 @@ def render_result_table(qr, query_id, page=0, page_size=20, sort_col="", sort_di
         if col == sort_col:
             arrow = " ▲" if sort_dir == "asc" else " ▼"
         next_dir = "desc" if col == sort_col and sort_dir == "asc" else "asc"
-        parts.append('<th class="text-left text-teal-400 px-2 py-1 border-b border-gray-700 cursor-pointer hover:text-teal-300" data-on-click="@get(\'/api/query/sort?query_id=%d&col=%s&dir=%s\')">%s%s</th>' % (query_id, col, next_dir, esc(col), arrow))
+        parts.append('<th class="text-left text-teal-400 px-2 py-1 border-b border-gray-700 cursor-pointer hover:text-teal-300" data-on:click="@get(\'/api/query/sort?query_id=%d&col=%s&dir=%s\')">%s%s</th>' % (query_id, col, next_dir, esc(col), arrow))
     parts.append('</tr></thead>')
 
     # Rows
@@ -116,10 +116,10 @@ def render_result_table(qr, query_id, page=0, page_size=20, sort_col="", sort_di
         parts.append('<div class="flex justify-between items-center mt-2 text-sm text-gray-400">')
         parts.append('<div>')
         if page > 0:
-            parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded mr-1 hover:bg-gray-600" data-on-click="@get(\'/api/query/page?query_id=%d&page=%d&size=%d\')">◀</button>' % (query_id, page - 1, page_size))
+            parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded mr-1 hover:bg-gray-600" data-on:click="@get(\'/api/query/page?query_id=%d&page=%d&size=%d\')">◀</button>' % (query_id, page - 1, page_size))
         parts.append('Page %d / %d' % (page + 1, total_pages))
         if page < total_pages - 1:
-            parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded ml-1 hover:bg-gray-600" data-on-click="@get(\'/api/query/page?query_id=%d&page=%d&size=%d\')">▶</button>' % (query_id, page + 1, page_size))
+            parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded ml-1 hover:bg-gray-600" data-on:click="@get(\'/api/query/page?query_id=%d&page=%d&size=%d\')">▶</button>' % (query_id, page + 1, page_size))
         parts.append('</div>')
         parts.append('<div>Rows %d–%d of %d</div>' % (start + 1, end, total))
         parts.append('</div>')
@@ -135,7 +135,7 @@ def render_result_table(qr, query_id, page=0, page_size=20, sort_col="", sort_di
 def render_flash(message, flash_type="success"):
     """Render a flash message that auto-removes after 3 seconds."""
     color = "bg-green-800 text-green-200" if flash_type == "success" else "bg-red-800 text-red-200"
-    return '<div id="flash" class="%s px-4 py-2 rounded text-sm mb-2" data-on-load="setTimeout(() => document.getElementById(\'flash\')?.remove(), 3000)">%s</div>' % (color, esc(message))
+    return '<div id="flash" class="%s px-4 py-2 rounded text-sm mb-2" data-init="setTimeout(() => document.getElementById(\'flash\')?.remove(), 3000)">%s</div>' % (color, esc(message))
 
 
 def render_breadcrumb(dotted_path):
@@ -146,7 +146,7 @@ def render_breadcrumb(dotted_path):
     crumbs = []
     for i in range(len(parts)):
         partial = ".".join(parts[:i + 1])
-        crumbs.append('<span class="text-teal-400 cursor-pointer hover:underline" data-on-click="@get(\'/api/list?path=%s\')">%s</span>' % (partial, esc(parts[i])))
+        crumbs.append('<span class="text-teal-400 cursor-pointer hover:underline" data-on:click="@get(\'/api/list?path=%s\')">%s</span>' % (partial, esc(parts[i])))
     return '<div id="breadcrumb" class="text-sm mb-2">%s</div>' % '<span class="text-gray-600">.</span>'.join(crumbs)
 
 

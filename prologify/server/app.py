@@ -147,6 +147,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
     """HTTP handler with SSE endpoints for the Datastar UI."""
 
     def log_message(self, fmt, *args):
+        sys.stderr.write("%s - %s\n" % (self.client_address[0], fmt % args))
         pass
 
     def _send_sse(self, *events):
@@ -200,6 +201,16 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         # Serve main page
         if path == "/" or path == "/index.html":
             self._send_html(200, render_page(use_cdn=_use_cdn))
+            return
+
+        # Debug endpoint
+        if path == "/api/debug":
+            body = json.dumps({"ok": True, "mounts": sorted(state.repl.registry.mounts.keys())}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
 
         # SSE endpoints
@@ -616,7 +627,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         from prologify.server.views.query import render_builder_children
         html = render_builder_children(target, children)
         self._send_sse(sse.patch_elements(html))
-        
+
     def _api_builder_add_goal(self, state, params):
         mount = params.get("builderMount", "")
         collection = params.get("builderCollection", "")
@@ -787,7 +798,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
                 entry = filtered[name]
                 args_in = entry.get("args_in", [])
                 arg_names = ", ".join(a.get("name", "?") for a in args_in)
-                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on-click="@get(\'/api/function/detail?name=%s\')">' % name)
+                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on:click="@get(\'/api/function/detail?name=%s\')">' % name)
                 parts.append('<span class="text-teal-300 font-mono">%s(%s)</span>' % (esc(name), esc(arg_names)))
                 parts.append('</div>')
             if len(filtered) == 0:
@@ -822,7 +833,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
                 default = a.get("default", "")
                 html += '<label class="text-xs text-gray-500">%s:</label>' % esc(aname)
                 html += '<input class="bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 w-20" data-bind="tryArg_%s" value="%s" />' % (esc(aname), esc(str(default)))
-            html += '<button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600" data-on-click="@post(\'/api/function/try?name=%s\')">Execute ▶</button>' % name
+            html += '<button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600" data-on:click="@post(\'/api/function/try?name=%s\')">Execute ▶</button>' % name
             html += '</div>'
             html += '<div id="try-result" class="mt-2"></div>'
             html += '</div>'
@@ -875,14 +886,14 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         cats = list_category(cat_name)
         parts = ['<div id="main-content">']
         parts.append('<div class="flex items-center gap-3 mb-3">')
-        parts.append('<button class="text-xs text-gray-400 hover:text-teal-400" data-on-click="@get(\'/api/nav?section=help\')">← back</button>')
+        parts.append('<button class="text-xs text-gray-400 hover:text-teal-400" data-on:click="@get(\'/api/nav?section=help\')">← back</button>')
         parts.append('<span class="text-teal-400 font-bold">%s</span>' % esc(cat_name))
         parts.append('</div>')
         for title, names in cats:
             parts.append('<div class="mb-2">')
             parts.append('<div class="text-xs text-gray-500 font-bold uppercase tracking-wide mb-1">%s</div>' % esc(title))
             for n in names:
-                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on-click="@get(\'/api/help?name=%s\')">' % n)
+                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on:click="@get(\'/api/help?name=%s\')">' % n)
                 parts.append('<span class="text-teal-300">%s</span>' % esc(n))
                 parts.append('</div>')
             parts.append('</div>')
@@ -919,7 +930,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         """Render the function registry view."""
         parts = ['<div id="main-content">']
         parts.append('<div class="text-teal-400 text-sm font-bold mb-3">Functions</div>')
-        parts.append('<input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-3" placeholder="Search functions..." data-on-input__debounce_300ms="@get(\'/api/functions?q=\' + this.value)" />')
+        parts.append('<input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-3" placeholder="Search functions..." data-on:input__debounce_300ms="@get(\'/api/functions?q=\' + this.value)" />')
 
         # Group by category
         categories = {}
@@ -942,7 +953,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
                 sig = "%s(%s)" % (plf_name, arg_names)
                 if out_type:
                     sig += " → %s" % out_type
-                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on-click="@get(\'/api/function/detail?name=%s\')">' % plf_name)
+                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on:click="@get(\'/api/function/detail?name=%s\')">' % plf_name)
                 parts.append('<span class="text-teal-300 font-mono">%s</span>' % esc(sig))
                 parts.append('</div>')
             parts.append('</div>')
@@ -959,7 +970,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
 
         parts = ['<div id="main-content">']
         parts.append('<div class="text-teal-400 text-sm font-bold mb-3">Help</div>')
-        parts.append('<input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-3" placeholder="Search help..." data-on-input__debounce_300ms="@get(\'/api/help/search?q=\' + this.value)" />')
+        parts.append('<input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-3" placeholder="Search help..." data-on:input__debounce_300ms="@get(\'/api/help/search?q=\' + this.value)" />')
 
         if query:
             matches = help_search(query)
@@ -967,7 +978,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
                 parts.append('<div class="text-gray-500 text-sm">No results for "%s".</div>' % esc(query))
             else:
                 for name, title, cat in matches:
-                    parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on-click="@get(\'/api/help?name=%s\')">' % name)
+                    parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on:click="@get(\'/api/help?name=%s\')">' % name)
                     parts.append('<span class="text-teal-300">%s</span> <span class="text-gray-500">— %s</span>' % (esc(name), esc(title)))
                     if cat:
                         parts.append(' <span class="text-gray-600 text-xs">(%s)</span>' % esc(cat))
@@ -975,7 +986,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         else:
             tops = list_top()
             for cat_name, cat_title in tops:
-                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on-click="@get(\'/api/help/category?name=%s\')">' % cat_name)
+                parts.append('<div class="py-1 px-2 hover:bg-gray-800 rounded cursor-pointer text-sm" data-on:click="@get(\'/api/help/category?name=%s\')">' % cat_name)
                 parts.append('<span class="text-teal-300">%s</span> <span class="text-gray-500">— %s</span>' % (esc(cat_name), esc(cat_title)))
                 parts.append('</div>')
 

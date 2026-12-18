@@ -14,7 +14,7 @@ def render_experiment_list(experiment_mount):
   <input class="w-full bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1 mb-1"
          placeholder="experiments" data-bind="expMountPath" />
   <button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600"
-          data-on-click="@post('/api/experiment/mount')">Mount</button>
+          data-on:click="@post('/api/experiment/mount')">Mount</button>
 </div>
 </div>"""
 
@@ -23,7 +23,7 @@ def render_experiment_list(experiment_mount):
     parts.append('<div id="main-content">')
     parts.append('<div class="flex justify-between items-center mb-3">')
     parts.append('<div class="text-teal-400 text-sm font-bold">Experiments</div>')
-    parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600" data-on-click="@get(\'/api/experiment/create-form\')">+ Create New</button>')
+    parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600" data-on:click="@get(\'/api/experiment/create-form\')">+ Create New</button>')
     parts.append('</div>')
 
     if len(names) == 0:
@@ -37,11 +37,11 @@ def render_experiment_list(experiment_mount):
             if input_data is not None:
                 desc = input_data.get("metadata", {}).get("description", "")
 
-            parts.append('<div class="flex items-center py-2 px-3 hover:bg-gray-800 rounded group cursor-pointer" data-on-click="@get(\'/api/experiment/detail?name=%s\')">' % name)
+            parts.append('<div class="flex items-center py-2 px-3 hover:bg-gray-800 rounded group cursor-pointer" data-on:click="@get(\'/api/experiment/detail?name=%s\')">' % name)
             parts.append('<span class="text-teal-300 text-sm mr-3">%s</span>' % esc(name))
             parts.append('<span class="%s text-xs mr-3">[%s]</span>' % (status_color, status))
             parts.append('<span class="text-gray-500 text-xs flex-1 truncate">%s</span>' % esc(desc))
-            parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hover:bg-gray-600 opacity-0 group-hover:opacity-100" data-on-click.stop="@post(\'/api/experiment/run?name=%s\')">Run</button>' % name)
+            parts.append('<button class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded hover:bg-gray-600 opacity-0 group-hover:opacity-100" data-on:click.stop="@post(\'/api/experiment/run?name=%s\')">Run</button>' % name)
             parts.append('</div>')
 
     parts.append('</div>')
@@ -62,10 +62,10 @@ def render_experiment_detail(name, input_data, output_data, status):
 
     # Header
     parts.append('<div class="flex items-center gap-3 mb-3">')
-    parts.append('<button class="text-xs text-gray-400 hover:text-teal-400" data-on-click="@get(\'/api/nav?section=experiments\')">← back</button>')
+    parts.append('<button class="text-xs text-gray-400 hover:text-teal-400" data-on:click="@get(\'/api/nav?section=experiments\')">← back</button>')
     parts.append('<span class="text-teal-400 font-bold">%s</span>' % esc(name))
     parts.append('<span class="%s text-xs">[%s]</span>' % (status_color, status))
-    parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600 ml-auto" data-on-click="@post(\'/api/experiment/run?name=%s\')">Run ▶</button>' % name)
+    parts.append('<button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600 ml-auto" data-on:click="@post(\'/api/experiment/run?name=%s\')">Run ▶</button>' % name)
     parts.append('</div>')
 
     # Description
@@ -91,7 +91,7 @@ def render_experiment_detail(name, input_data, output_data, status):
         parts.append('<span class="text-green-300 text-sm">%s</span>' % esc(key))
         if unit and unit != "dimensionless":
             parts.append('<span class="text-gray-600 text-xs">[%s]</span>' % esc(unit))
-        parts.append('<button class="text-xs text-gray-600 hover:text-teal-400 ml-auto opacity-0 group-hover:opacity-100" data-on-click="@get(\'/api/edit-form?path=experiment.%s.input.%s\')">edit</button>' % (name, key))
+        parts.append('<button class="text-xs text-gray-600 hover:text-teal-400 ml-auto opacity-0 group-hover:opacity-100" data-on:click="@get(\'/api/edit-form?path=experiment.%s.input.%s\')">edit</button>' % (name, key))
         parts.append('</div>')
         parts.append('<div class="text-sm ml-2">%s</div>' % render_vdr_cell(value))
         if source:
@@ -157,7 +157,7 @@ def render_create_form():
     """Render the experiment creation form."""
     return """<div id="main-content">
 <div class="flex items-center gap-3 mb-3">
-  <button class="text-xs text-gray-400 hover:text-teal-400" data-on-click="@get('/api/nav?section=experiments')">← back</button>
+  <button class="text-xs text-gray-400 hover:text-teal-400" data-on:click="@get('/api/nav?section=experiments')">← back</button>
   <span class="text-teal-400 font-bold">Create Experiment</span>
 </div>
 <div class="border border-gray-700 rounded p-4 max-w-lg"
@@ -181,9 +181,9 @@ def render_create_form():
   </div>
   <div class="flex gap-2">
     <button class="bg-teal-600 text-white px-4 py-1 rounded hover:bg-teal-500 text-sm"
-            data-on-click="@post('/api/experiment/create')">Create</button>
+            data-on:click="@post('/api/experiment/create')">Create</button>
     <button class="bg-gray-700 text-gray-300 px-3 py-1 rounded hover:bg-gray-600 text-sm"
-            data-on-click="@get('/api/nav?section=experiments')">Cancel</button>
+            data-on:click="@get('/api/nav?section=experiments')">Cancel</button>
   </div>
 </div>
 </div>"""

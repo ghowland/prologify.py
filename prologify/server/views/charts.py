@@ -28,7 +28,7 @@ def render_chart_config(columns, query_id):
     <select class="bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1"
             data-bind="chartY">%(col_options)s</select>
     <button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600"
-            data-on-click="@get('/api/chart?query_id=%(query_id)d')">Draw ▶</button>
+            data-on:click="@get('/api/chart?query_id=%(query_id)d')">Draw ▶</button>
   </div>
 </div>""" % {"col_options": col_options, "query_id": query_id}
 

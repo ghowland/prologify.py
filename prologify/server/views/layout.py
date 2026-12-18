@@ -54,15 +54,15 @@ body { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-siz
         <div class="text-xs text-gray-500 font-bold uppercase tracking-wide mb-2">Navigation</div>
         <div class="flex flex-col gap-1">
           <button class="text-left text-sm px-2 py-1 rounded hover:bg-gray-800 text-teal-400"
-                  data-on-click="@get('/api/nav?section=data')">Data</button>
+                  data-on:click="@get('/api/nav?section=data')">Data</button>
           <button class="text-left text-sm px-2 py-1 rounded hover:bg-gray-800 text-gray-300"
-                  data-on-click="@get('/api/nav?section=query')">Query</button>
+                  data-on:click="@get('/api/nav?section=query')">Query</button>
           <button class="text-left text-sm px-2 py-1 rounded hover:bg-gray-800 text-gray-300"
-                  data-on-click="@get('/api/nav?section=experiments')">Experiments</button>
+                  data-on:click="@get('/api/nav?section=experiments')">Experiments</button>
           <button class="text-left text-sm px-2 py-1 rounded hover:bg-gray-800 text-gray-300"
-                  data-on-click="@get('/api/nav?section=functions')">Functions</button>
+                  data-on:click="@get('/api/nav?section=functions')">Functions</button>
           <button class="text-left text-sm px-2 py-1 rounded hover:bg-gray-800 text-gray-300"
-                  data-on-click="@get('/api/nav?section=help')">Help</button>
+                  data-on:click="@get('/api/nav?section=help')">Help</button>
         </div>
       </div>
 
@@ -109,14 +109,14 @@ body { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-siz
       </div>
       <button id="plf-run-btn"
               class="bg-teal-600 text-white px-4 py-2 rounded hover:bg-teal-500 text-sm font-bold"
-              data-on-click="@post('/api/query')">Run ▶</button>
+              data-on:click="@post('/api/query')">Run ▶</button>
     </div>
   </div>
 
 </div>
 
 <!-- Initial load: fetch mount list -->
-<div data-on-load="@get('/api/mounts')"></div>
+<div data-init="@get('/api/mounts')"></div>
 
 </body>
 </html>""" % {
