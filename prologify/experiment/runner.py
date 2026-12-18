@@ -365,6 +365,346 @@ def _find_experiment_dir(exp_name, root_dirs):
     return None
 
 
+def run_once(experiment_path, input_path=None, output_path=None):
+    """Run an experiment file directly without a directory structure.
+    experiment_path: path to experiment.json, experiment.plf, or experiment.py.
+    input_path: optional path to input.json. If None, no input data is mounted.
+    output_path: optional path for output.json. If None, results print to stdout only.
+    Returns a RunResult."""
+    import time
+    import os
+
+    start_ms = int(time.time() * 1000)
+    exp_name = os.path.splitext(os.path.basename(experiment_path))[0]
+
+    if not os.path.isfile(experiment_path):
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "File not found: %s" % experiment_path
+        return r
+
+    # Load input data if provided
+    input_data = {}
+    if input_path is not None:
+        if not os.path.isfile(input_path):
+            r = RunResult()
+            r.name = exp_name
+            r.success = False
+            r.error = "Input file not found: %s" % input_path
+            return r
+        try:
+            with open(input_path, "r") as f:
+                raw_input = json.load(f)
+            input_data = raw_input.get("data", {})
+        except (IOError, ValueError) as e:
+            r = RunResult()
+            r.name = exp_name
+            r.success = False
+            r.error = "Failed to load input: %s" % e
+            return r
+
+    # Build a fresh registry with stdlib
+    from prologify.mount.mount_registry import MountRegistry
+    registry = MountRegistry()
+
+    # Resolve input values to VDR and mount as 'input'
+    from prologify.mount.experiment_mount import parse_value_field
+    resolved_input = {}
+    for key, entry in input_data.items():
+        if isinstance(entry, dict) and "value" in entry:
+            resolved_input[key] = parse_value_field(entry["value"])
+        else:
+            resolved_input[key] = entry
+
+    if len(resolved_input) > 0:
+        from prologify.mount.json_file_mount import JsonFileMount
+        import tempfile
+        tmp_dir = tempfile.mkdtemp()
+        tmp_input_path = os.path.join(tmp_dir, "input_data.json")
+        with open(tmp_input_path, "w") as f:
+            json.dump(resolved_input, f)
+        input_mount = JsonFileMount("input", tmp_input_path)
+        input_mount.load()
+        registry.register(input_mount)
+
+    # Resolve imports from input.json if present
+    if input_path is not None:
+        try:
+            with open(input_path, "r") as f:
+                raw_input = json.load(f)
+            imports = raw_input.get("import", {})
+            for imp_name, imp_spec in imports.items():
+                if imp_spec.get("source") == "vdr":
+                    vdr_key = imp_spec.get("key", "")
+                    if vdr_key:
+                        from prologify.mount.vdr_data_mount import VdrDataMount
+                        vdr_mount = VdrDataMount("vdr_data")
+                        val = vdr_mount.resolve_path(["vdr_data", vdr_key])
+                        if not isinstance(val, dict):
+                            from prologify.core.types import PathNotFound
+                            if not isinstance(val, PathNotFound):
+                                resolved_input[imp_name] = val
+                        else:
+                            resolved_input[imp_name] = val
+                        # Re-write the temp file with the import added
+                        if len(resolved_input) > 0:
+                            with open(tmp_input_path, "w") as f:
+                                json.dump(resolved_input, f)
+                            input_mount.load()
+        except (IOError, ValueError):
+            pass
+
+    # Detect experiment type by extension
+    ext = os.path.splitext(experiment_path)[1].lower()
+
+    if ext == ".json":
+        return _run_once_json(experiment_path, exp_name, registry, resolved_input, output_path, start_ms)
+    elif ext == ".plf":
+        return _run_once_plf(experiment_path, exp_name, registry, resolved_input, output_path, start_ms)
+    elif ext == ".py":
+        return _run_once_py(experiment_path, exp_name, registry, resolved_input, output_path, start_ms)
+    else:
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "Unknown experiment file type: %s" % ext
+        return r
+
+
+def _run_once_json(experiment_path, exp_name, registry, resolved_input, output_path, start_ms):
+    """Run a JSON experiment file."""
+    import time
+    from prologify.programs.program_loader import load_experiment_json
+
+    try:
+        rule_set, outputs, directives = load_experiment_json(experiment_path)
+    except (IOError, ValueError) as e:
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "Failed to load experiment JSON: %s" % e
+        return r
+
+    # Process directives (mount, import, etc.)
+    _apply_directives(registry, directives)
+
+    # Execute the rule set
+    from prologify.engine.silog_query import run_flow_rule_set
+    try:
+        flow_result = run_flow_rule_set(registry, rule_set)
+    except Exception as e:
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "Execution failed: %s" % e
+        return r
+
+    # Extract output variables from the last result set
+    results = {}
+    report_lines = []
+    report_lines.append("  %s" % exp_name)
+
+    if len(flow_result.results) > 0 and len(outputs) > 0:
+        last_rs = flow_result.results[-1]
+        for out_spec in outputs:
+            out_name = out_spec.get("name", "")
+            out_var = out_spec.get("variable", "")
+            out_desc = out_spec.get("description", "")
+            col_idx = last_rs.col(out_var)
+            if col_idx is not None and len(last_rs.rows) > 0:
+                term = last_rs.rows[0].cols[col_idx]
+                results[out_name] = term
+                report_lines.append("  %-12s = %s" % (out_name, term.to_text()))
+            else:
+                report_lines.append("  %-12s = (not found: variable '%s')" % (out_name, out_var))
+    elif len(flow_result.results) > 0:
+        # No outputs declared, print last result
+        last_rs = flow_result.results[-1]
+        from prologify.display import format_query_result
+        report_lines.append(format_query_result(last_rs))
+
+    duration_ms = int(time.time() * 1000) - start_ms
+
+    # Write output.json if requested
+    if output_path is not None:
+        _write_run_once_output(output_path, results, duration_ms)
+
+    r = RunResult()
+    r.name = exp_name
+    r.success = True
+    r.results = results
+    r.report_lines = report_lines
+    r.duration_ms = duration_ms
+    return r
+
+
+def _run_once_plf(experiment_path, exp_name, registry, resolved_input, output_path, start_ms):
+    """Run a PLF experiment file."""
+    import time
+
+    from prologify.plf.runner import run_plf_file
+    state = run_plf_file(experiment_path, registry=registry)
+
+    results = {}
+    report_lines = []
+    report_lines.append("  %s" % exp_name)
+
+    if state is not None and state.last_result is not None:
+        from prologify.display import format_query_result
+        report_lines.append(format_query_result(state.last_result))
+
+    duration_ms = int(time.time() * 1000) - start_ms
+
+    if output_path is not None:
+        _write_run_once_output(output_path, results, duration_ms)
+
+    r = RunResult()
+    r.name = exp_name
+    r.success = True
+    r.results = results
+    r.report_lines = report_lines
+    r.duration_ms = duration_ms
+    return r
+
+
+def _run_once_py(experiment_path, exp_name, registry, resolved_input, output_path, start_ms):
+    """Run a Python experiment file."""
+    import time
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location(exp_name, experiment_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as e:
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "Failed to load Python module: %s" % e
+        return r
+
+    # Find the experiment class
+    exp_class = None
+    for attr_name in dir(mod):
+        obj = getattr(mod, attr_name)
+        if isinstance(obj, type) and hasattr(obj, "compute"):
+            exp_class = obj
+            break
+
+    if exp_class is None:
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "No class with compute() method found in %s" % experiment_path
+        return r
+
+    # Convert VDR dicts to VDR objects for the Python experiment
+    vdr_input = {}
+    for key, val in resolved_input.items():
+        if isinstance(val, dict) and "v" in val and "d" in val:
+            vdr_obj = _vdr_dict_to_obj(val)
+            if vdr_obj is not None:
+                vdr_input[key] = vdr_obj
+            else:
+                vdr_input[key] = val
+        else:
+            vdr_input[key] = val
+
+    tracking = TrackingDict(vdr_input)
+    try:
+        instance = exp_class()
+        raw_results = instance.compute(tracking)
+    except Exception as e:
+        r = RunResult()
+        r.name = exp_name
+        r.success = False
+        r.error = "compute() failed: %s" % e
+        return r
+
+    results = {}
+    report_lines = []
+    report_lines.append("  %s" % exp_name)
+    if isinstance(raw_results, dict):
+        for key, val in raw_results.items():
+            results[key] = val
+            report_lines.append("  %-12s = %s" % (key, val))
+
+    duration_ms = int(time.time() * 1000) - start_ms
+
+    if output_path is not None:
+        _write_run_once_output(output_path, results, duration_ms)
+
+    r = RunResult()
+    r.name = exp_name
+    r.success = True
+    r.results = results
+    r.report_lines = report_lines
+    r.duration_ms = duration_ms
+    return r
+
+
+def _apply_directives(registry, directives):
+    """Apply a list of directive dicts to a registry.
+    Each directive has 'type' and 'args' fields."""
+    import os
+    for directive in directives:
+        d_type = directive.get("type", "")
+        d_args = directive.get("args", [])
+
+        if d_type == "mount" and len(d_args) >= 2:
+            mount_name = d_args[0]
+            mount_path = d_args[1]
+            from prologify.mount.path_fallback import resolve_mount_path
+            resolved, _tried = resolve_mount_path(mount_path)
+            if resolved is not None:
+                mount_path = resolved
+            if os.path.isdir(mount_path):
+                from prologify.mount.json_dir_mount import JsonDirMount
+                mount = JsonDirMount(mount_name, mount_path)
+                registry.register(mount)
+            elif os.path.isfile(mount_path):
+                from prologify.mount.json_file_mount import JsonFileMount
+                mount = JsonFileMount(mount_name, mount_path)
+                mount.load()
+                registry.register(mount)
+
+        elif d_type == "vdr_constants":
+            from prologify.mount.vdr_constants_mount import VdrConstantMount
+            mount_name = d_args[0] if len(d_args) > 0 else "vdr_constants"
+            registry.register(VdrConstantMount(mount_name))
+
+        elif d_type == "vdr_data":
+            from prologify.mount.vdr_data_mount import VdrDataMount
+            mount_name = d_args[0] if len(d_args) > 0 else "vdr_data"
+            registry.register(VdrDataMount(mount_name))
+
+
+def _write_run_once_output(output_path, results, duration_ms):
+    """Write output.json for a run-once execution."""
+    from prologify.core.enums import TermType
+    output_data = {"duration_ms": duration_ms, "results": {}}
+    for key, val in results.items():
+        if hasattr(val, "term_type"):
+            if val.term_type == TermType.Vdr and val.vdr_value is not None:
+                output_data["results"][key] = {
+                    "v": val.vdr_value.v,
+                    "d": val.vdr_value.d,
+                    "r": 0,
+                    "float": val.vdr_value.to_float(),
+                }
+            elif val.term_type == TermType.Number:
+                output_data["results"][key] = val.number_value
+            elif val.term_type == TermType.Atom:
+                output_data["results"][key] = val.atom_str
+            else:
+                output_data["results"][key] = val.to_text()
+        else:
+            output_data["results"][key] = val
+    with open(output_path, "w") as f:
+        json.dump(output_data, f, indent=2)
+
+
 def run_experiment(exp_name, root_dirs, experiment_mount=None):
     """Run one experiment by name.
     root_dirs is a list of experiment root directory paths.

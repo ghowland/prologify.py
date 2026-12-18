@@ -1,0 +1,8 @@
+{
+  "metadata": {
+    "description": "Optional extra input data for the charge sum demo"
+  },
+  "data": {
+    "tolerance": {"value": {"v": 1, "d": 100}}
+  }
+}

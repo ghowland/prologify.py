@@ -96,6 +96,34 @@ def _cli_experiment(args):
     """Handle 'prologify experiment <subcommand>' from CLI."""
     subcmd = args[0]
 
+    if subcmd == "run-once":
+        experiment_path = args[1] if len(args) >= 2 else None
+        if experiment_path is None:
+            sys.stderr.write("Usage: prologify experiment run-once <experiment.json|.plf|.py> [input.json] [--output results.json]\n")
+            sys.exit(1)
+            return
+        input_path = None
+        output_path = None
+        i = 2
+        while i < len(args):
+            if args[i] == "--output" and i + 1 < len(args):
+                output_path = args[i + 1]
+                i += 2
+            elif input_path is None and not args[i].startswith("--"):
+                input_path = args[i]
+                i += 1
+            else:
+                i += 1
+        from prologify.experiment.runner import run_once
+        r = run_once(experiment_path, input_path=input_path, output_path=output_path)
+        if r.success:
+            for line in r.report_lines:
+                print(line)
+        else:
+            sys.stderr.write("FAILED: %s\n" % r.error)
+            sys.exit(1)
+        return
+
     if subcmd == "run" and len(args) >= 2:
         exp_name = args[1]
         root_dirs = _experiment_root_dirs(args)
@@ -105,7 +133,6 @@ def _cli_experiment(args):
             for line in r.report_lines:
                 print(line)
         else:
-            import sys
             sys.stderr.write("FAILED: %s\n" % r.error)
             sys.exit(1)
         return
@@ -116,14 +143,12 @@ def _cli_experiment(args):
         results = run_all(root_dirs)
         failed = [r for r in results if not r.success]
         if len(failed) > 0:
-            import sys
             sys.exit(1)
         return
 
     if subcmd == "program" and len(args) >= 2:
         prog_name = args[1]
         root_dirs = _experiment_root_dirs(args)
-        import os
         prog_path = None
         for root in root_dirs:
             candidate = os.path.join(root, "programs", prog_name + ".json")
@@ -135,7 +160,6 @@ def _cli_experiment(args):
                 prog_path = candidate
                 break
         if prog_path is None:
-            import sys
             sys.stderr.write("Program '%s' not found\n" % prog_name)
             sys.exit(1)
             return
@@ -152,7 +176,6 @@ def _cli_experiment(args):
         if exp_dir is not None:
             print("Created experiment: %s" % exp_dir)
         else:
-            import sys
             sys.exit(1)
         return
 
@@ -176,23 +199,21 @@ def _cli_experiment(args):
         from prologify.experiment.runner import _find_experiment_dir, print_auto_report
         exp_dir = _find_experiment_dir(exp_name, root_dirs)
         if exp_dir is None:
-            import sys
             sys.stderr.write("Experiment '%s' not found\n" % exp_name)
             sys.exit(1)
             return
         print_auto_report(exp_name, exp_dir)
         return
 
-    import sys
     sys.stderr.write("Usage: prologify experiment <subcommand> [args]\n")
-    sys.stderr.write("  Subcommands: run, runall, program, create, list, report\n")
+    sys.stderr.write("  Subcommands: run, run-once, runall, program, create, list, report\n")
+    sys.stderr.write("  run-once: prologify experiment run-once <experiment.json|.plf|.py> [input.json] [--output results.json]\n")
     sys.stderr.write("  Options: --dir <experiments_path> (default: experiments)\n")
     sys.exit(1)
 
 
 def _experiment_root_dirs(args):
     """Extract --dir option from args, default to ['experiments']."""
-    import os
     dirs = []
     i = 0
     while i < len(args):

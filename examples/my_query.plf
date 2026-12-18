@@ -1,0 +1,9 @@
+% my_query.plf — standalone PLF experiment for run-once
+% Usage: prologify experiment run-once examples/my_query.plf
+
+:mount sm data/sm
+
+% Find all particles heavier than 1 GeV
+heavy(Name, Mass) :- sm.particles.Name.mass(Mass), Mass > (1, 1).
+?- heavy(Name, Mass).
+

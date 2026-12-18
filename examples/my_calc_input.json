@@ -1,0 +1,10 @@
+{
+  "metadata": {
+    "description": "Gauge index inputs for standalone Python experiment"
+  },
+  "data": {
+    "n1": {"value": 1},
+    "n2": {"value": 2},
+    "n3": {"value": 3}
+  }
+}

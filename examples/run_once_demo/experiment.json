@@ -1,0 +1,48 @@
+{
+  "name": "charge_sum",
+  "directives": [
+    {"type": "mount", "args": ["sm", "data/sm"]}
+  ],
+  "rules": [
+    {
+      "head": "",
+      "head_fact": {"predicate": "", "args": []},
+      "body": [
+        {
+          "predicate": "sm.particles.electron.charge",
+          "args": [{"type": "variable", "variable": "Qe"}]
+        },
+        {
+          "predicate": "sm.particles.u.charge",
+          "args": [{"type": "variable", "variable": "Qu"}]
+        },
+        {
+          "predicate": "sm.particles.u.color_multiplicity",
+          "args": [{"type": "variable", "variable": "Nc"}]
+        },
+        {
+          "predicate": "mul",
+          "args": [
+            {"type": "variable", "variable": "Qu"},
+            {"type": "variable", "variable": "Nc"},
+            {"type": "variable", "variable": "QuNc"}
+          ]
+        },
+        {
+          "predicate": "add",
+          "args": [
+            {"type": "variable", "variable": "Qe"},
+            {"type": "variable", "variable": "QuNc"},
+            {"type": "variable", "variable": "Total"}
+          ]
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {"name": "qe", "variable": "Qe", "description": "Electron charge"},
+    {"name": "qu_nc", "variable": "QuNc", "description": "Up quark charge times color multiplicity"},
+    {"name": "total", "variable": "Total", "description": "Qe + Nc*Qu partial sum"}
+  ]
+}
+

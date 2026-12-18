@@ -210,6 +210,25 @@ def save_rule(rule):
     }
 
 
+def load_experiment_json(file_path):
+    """Load an experiment JSON file. Returns (rule_set, outputs_list, directives_list).
+    The outputs list contains dicts with 'name', 'variable', and 'description' fields.
+    The directives list contains dicts with 'type' and 'args' fields for mount/import directives.
+    Raises IOError on file error, ValueError on parse error."""
+    with open(file_path, "r") as f:
+        data = json.load(f)
+
+    rule_set = RuleSet()
+    rule_set.name = data.get("name", "")
+    rules_data = data.get("rules", [])
+    rule_set.rules = [load_rule(r) for r in rules_data]
+
+    outputs = data.get("outputs", [])
+    directives = data.get("directives", [])
+
+    return rule_set, outputs, directives
+
+
 def save_rule_set(file_path, rule_set):
     """Save a RuleSet to a JSON file."""
     data = {

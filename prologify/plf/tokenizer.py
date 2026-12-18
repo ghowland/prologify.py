@@ -408,10 +408,11 @@ class Tokenizer:
 
             # Comment or modulo operator
             if c == "%":
-                # % is a comment if at start of line or after newline/whitespace
-                # with no preceding expression token.
-                # Check if the previous non-whitespace token was a value
-                # (IDENT, INTEGER, FLOAT, RPAREN, RBRACKET) — if so, it is modulo.
+                # % at column 1 is always a comment, regardless of prior tokens.
+                # Otherwise, % is modulo if the previous token was a value.
+                if start_col == 1:
+                    tok = self._read_comment()
+                    continue
                 prev_tt = self._prev_value_token_type()
                 if prev_tt in (TT.IDENT, TT.INTEGER, TT.FLOAT, TT.RPAREN,
                                TT.RBRACKET, TT.DOTPATH):
