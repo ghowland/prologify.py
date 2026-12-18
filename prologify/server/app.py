@@ -38,11 +38,22 @@ def _get_state():
 
 
 def _parse_params(handler):
-    """Parse query string and POST body into a single dict."""
+    """Parse query string and POST body into a single dict.
+    Datastar @get sends signals as a 'datastar' query param containing JSON.
+    Datastar @post sends signals as JSON body."""
     parsed = urlparse(handler.path)
     params = {}
     for k, v in parse_qs(parsed.query).items():
         params[k] = v[0] if len(v) == 1 else v
+
+    # Datastar @get: unpack the 'datastar' query param containing signals JSON
+    if "datastar" in params:
+        try:
+            signals = json.loads(params["datastar"])
+            if isinstance(signals, dict):
+                params.update(signals)
+        except (ValueError, TypeError):
+            pass
 
     if handler.command == "POST":
         length = int(handler.headers.get("Content-Length", 0))
@@ -640,8 +651,7 @@ class PrologifyHandler(BaseHTTPRequestHandler):
         else:
             option = build_echarts_bar(labels, values, title)
 
-        events = sse.patch_elements(render_chart_config(qr.columns, query_id))
-        events += sse.execute_script(render_chart_script(option))
+        events = sse.execute_script(render_chart_script(option))
         self._send_sse(events)
 
     def _api_explain(self, state, params):

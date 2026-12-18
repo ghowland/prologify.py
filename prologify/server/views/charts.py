@@ -7,15 +7,27 @@ from prologify.core.enums import TermType
 
 
 def render_chart_config(columns, query_id):
-    """Render the chart configuration panel."""
-    col_options = "".join('<option value="%s">%s</option>' % (esc(c), esc(c)) for c in columns)
+    """Render the chart configuration panel.
+    X defaults to first column, Y defaults to second column."""
+    x_options = ""
+    y_options = ""
+    default_x = columns[0] if len(columns) > 0 else ""
+    default_y = columns[1] if len(columns) > 1 else default_x
+    for c in columns:
+        x_sel = " selected" if c == default_x else ""
+        y_sel = " selected" if c == default_y else ""
+        x_options += '<option value="%s"%s>%s</option>' % (esc(c), x_sel, esc(c))
+        y_options += '<option value="%s"%s>%s</option>' % (esc(c), y_sel, esc(c))
 
-    return """<div id="chart-config" class="border border-gray-700 rounded p-3 mb-2">
+    return """<div id="chart-config" class="border border-gray-700 rounded p-3 mb-2"
+     data-signals:chartType="'bar'"
+     data-signals:chartX="'%(default_x)s'"
+     data-signals:chartY="'%(default_y)s'">
   <div class="text-xs text-gray-400 mb-2">Chart</div>
   <div class="flex gap-2 items-center flex-wrap">
     <label class="text-xs text-gray-500">Type:</label>
     <select class="bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1"
-            data-bind="chartType">
+            data-bind:chartType>
       <option value="bar">Bar</option>
       <option value="line">Line</option>
       <option value="scatter">Scatter</option>
@@ -23,14 +35,16 @@ def render_chart_config(columns, query_id):
     </select>
     <label class="text-xs text-gray-500">X:</label>
     <select class="bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1"
-            data-bind="chartX">%(col_options)s</select>
+            data-bind:chartX>%(x_options)s</select>
     <label class="text-xs text-gray-500">Y:</label>
     <select class="bg-gray-900 text-gray-300 text-xs border border-gray-700 rounded px-2 py-1"
-            data-bind="chartY">%(col_options)s</select>
+            data-bind:chartY>%(y_options)s</select>
     <button class="text-xs bg-teal-700 text-teal-100 px-3 py-1 rounded hover:bg-teal-600"
             data-on:click="@get('/api/chart?query_id=%(query_id)d')">Draw ▶</button>
   </div>
-</div>""" % {"col_options": col_options, "query_id": query_id}
+</div>""" % {"x_options": x_options, "y_options": y_options,
+             "default_x": esc(default_x), "default_y": esc(default_y),
+             "query_id": query_id}
 
 
 def build_echarts_bar(labels, values, title):
@@ -146,14 +160,21 @@ def _term_to_float(term):
 
 
 def render_chart_script(option_dict):
-    """Return JS code to render an ECharts chart."""
+    """Return JS code to render an ECharts chart.
+    Reuses the existing ECharts instance if one exists on the container.
+    Disposes and recreates only when needed."""
     option_json = json.dumps(option_dict)
     return """
 (function() {
   var container = document.getElementById('chart-container');
+  if (!container) return;
   container.style.display = 'block';
-  var chart = echarts.init(container, 'dark');
-  chart.setOption(%s);
-  window.addEventListener('resize', function() { chart.resize(); });
+  var chart = echarts.getInstanceByDom(container);
+  if (!chart) {
+    chart = echarts.init(container, 'dark');
+    window.addEventListener('resize', function() { chart.resize(); });
+  }
+  chart.setOption(%s, true);
 })();
 """ % option_json
+
